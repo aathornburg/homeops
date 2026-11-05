@@ -7,13 +7,14 @@ export type TodayTasksModel = {
 
 export type TodayTaskProjection = {
   referenceTaskId: string,
+  version: number,
   title: string,
   destination: RouteDestination,
   taskCompletionState: TaskCompletionState,
   dueDate: CalendarDate | null,
   scheduledDate: CalendarDate | null,
   projectProjection: ProjectProjection | null,
-  assigneeProjection: AssigneeProjection
+  assigneeProjection: AssigneeProjection | null
 }
 
 export type TaskCompletionState = {

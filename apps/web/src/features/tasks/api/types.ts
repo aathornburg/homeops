@@ -2,6 +2,7 @@ import type { JSONContent } from '@tiptap/core';
 
 export type TaskApiDto = {
   taskId: string
+  version: number
   title: string
   instructions: JSONContent | null
 
@@ -16,7 +17,7 @@ export type TaskApiDto = {
   assignee: {
     householdMemberId: string
     displayName: string
-  }
+  } | null
 
   isBlocked: boolean
   blockedDescription: string | null
@@ -31,11 +32,11 @@ export type TaskApiDto = {
   } | null
 }
 
-
 export type UpdateTaskInput = {
   taskId: string;
+  expectedVersion: number;
   title: string;
-  assigneeId: string;
+  assigneeId: string | null;
   projectId: string | null;
   scheduledDate: string | null;
   dueDate: string | null;

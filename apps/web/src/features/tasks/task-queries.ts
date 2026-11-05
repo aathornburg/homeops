@@ -1,11 +1,13 @@
 import { queryOptions } from '@tanstack/react-query';
-import { fetchIncompleteTasks } from './api/mock-task-api';
 import { mapTaskApiDtoToTaskModel } from './api/task-api-mapper';
+import { fetchIncompleteTasks } from './api/task-api';
 
-export const incompleteTasksQueryOptions = queryOptions({
-  queryKey: ['tasks', 'incomplete'],
-  queryFn: async () => {
-    const taskDtos = await fetchIncompleteTasks();
-    return taskDtos.map(mapTaskApiDtoToTaskModel);
-  },
-});
+export function incompleteTasksQueryOptions(householdId: string) {
+  return queryOptions({
+    queryKey: ['households', householdId, 'tasks', 'incomplete'],
+    queryFn: async () => {
+      const taskDtos = await fetchIncompleteTasks(householdId);
+      return taskDtos.map(mapTaskApiDtoToTaskModel);
+    },
+  });
+}

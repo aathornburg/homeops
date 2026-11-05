@@ -1,0 +1,176 @@
+{
+    "household":  "7f676755-8e46-4f54-b1fe-a58d88b030fd",
+    "taskIds":  [
+                    "659b6504-e32c-4367-8937-e78793530e59",
+                    "d09e6f51-d629-4444-a95c-32468fe0a69b",
+                    "8a203e05-476b-44c6-ae5f-bddd2fa049a4"
+                ],
+    "results":  [
+                    {
+                        "name":  "trimmed minimal",
+                        "expected":  200,
+                        "actual":  200,
+                        "count":  1,
+                        "response":  {
+                                         "taskId":  "659b6504-e32c-4367-8937-e78793530e59",
+                                         "version":  0,
+                                         "title":  "Acceptance minimal",
+                                         "status":  "open",
+                                         "assignee":  null,
+                                         "project":  null,
+                                         "isBlocked":  false,
+                                         "blockedDescription":  null,
+                                         "dueDate":  null,
+                                         "scheduledDate":  null,
+                                         "completedAt":  null,
+                                         "archivedAt":  null,
+                                         "cancelledAt":  null,
+                                         "capabilities":  {
+                                                              "canComplete":  true
+                                                          },
+                                         "instructions":  null
+                                     }
+                    },
+                    {
+                        "name":  "explicit nulls",
+                        "expected":  200,
+                        "actual":  200,
+                        "count":  2,
+                        "response":  {
+                                         "taskId":  "d09e6f51-d629-4444-a95c-32468fe0a69b",
+                                         "version":  0,
+                                         "title":  "Acceptance nulls",
+                                         "status":  "open",
+                                         "assignee":  null,
+                                         "project":  null,
+                                         "isBlocked":  false,
+                                         "blockedDescription":  null,
+                                         "dueDate":  null,
+                                         "scheduledDate":  null,
+                                         "completedAt":  null,
+                                         "archivedAt":  null,
+                                         "cancelledAt":  null,
+                                         "capabilities":  {
+                                                              "canComplete":  true
+                                                          },
+                                         "instructions":  null
+                                     }
+                    },
+                    {
+                        "name":  "full valid",
+                        "expected":  200,
+                        "actual":  200,
+                        "count":  3,
+                        "response":  {
+                                         "taskId":  "8a203e05-476b-44c6-ae5f-bddd2fa049a4",
+                                         "version":  0,
+                                         "title":  "Acceptance full",
+                                         "status":  "open",
+                                         "assignee":  {
+                                                          "householdMemberId":  "4df28f6f-0fd2-4967-9881-e4f53f1c2cdd",
+                                                          "displayName":  "Test member"
+                                                      },
+                                         "project":  {
+                                                         "projectId":  "19931f47-3408-4c77-aaca-34abc578b5f8",
+                                                         "title":  "Test project"
+                                                     },
+                                         "isBlocked":  false,
+                                         "blockedDescription":  null,
+                                         "dueDate":  "2026-11-02",
+                                         "scheduledDate":  "2026-10-31",
+                                         "completedAt":  null,
+                                         "archivedAt":  null,
+                                         "cancelledAt":  null,
+                                         "capabilities":  {
+                                                              "canComplete":  true
+                                                          },
+                                         "instructions":  {
+                                                              "content":  [
+                                                                              {
+                                                                                  "content":  [
+                                                                                                  {
+                                                                                                      "text":  "Test instructions",
+                                                                                                      "type":  "text"
+                                                                                                  }
+                                                                                              ],
+                                                                                  "type":  "paragraph"
+                                                                              }
+                                                                          ],
+                                                              "type":  "doc"
+                                                          }
+                                     }
+                    },
+                    {
+                        "name":  "unknown household",
+                        "expected":  404,
+                        "actual":  404,
+                        "count":  3,
+                        "response":  null
+                    },
+                    {
+                        "name":  "blank title",
+                        "expected":  400,
+                        "actual":  400,
+                        "count":  3,
+                        "response":  null
+                    },
+                    {
+                        "name":  "missing title",
+                        "expected":  400,
+                        "actual":  400,
+                        "count":  3,
+                        "response":  null
+                    },
+                    {
+                        "name":  "unknown member",
+                        "expected":  400,
+                        "actual":  400,
+                        "count":  3,
+                        "response":  null
+                    },
+                    {
+                        "name":  "foreign member",
+                        "expected":  400,
+                        "actual":  400,
+                        "count":  3,
+                        "response":  null
+                    },
+                    {
+                        "name":  "unknown project",
+                        "expected":  400,
+                        "actual":  400,
+                        "count":  3,
+                        "response":  null
+                    },
+                    {
+                        "name":  "foreign project",
+                        "expected":  400,
+                        "actual":  400,
+                        "count":  3,
+                        "response":  null
+                    },
+                    {
+                        "name":  "scalar instructions",
+                        "expected":  400,
+                        "actual":  400,
+                        "count":  3,
+                        "response":  null
+                    },
+                    {
+                        "name":  "wrong document type",
+                        "expected":  400,
+                        "actual":  400,
+                        "count":  3,
+                        "response":  null
+                    },
+                    {
+                        "name":  "invalid content",
+                        "expected":  400,
+                        "actual":  400,
+                        "count":  3,
+                        "response":  null
+                    }
+                ],
+    "cleanupRemaining":  "0",
+    "originalTasksUnchanged":  true
+}

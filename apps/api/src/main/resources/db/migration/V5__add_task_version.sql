@@ -1,0 +1,2 @@
+ALTER TABLE homeops.task
+    ADD COLUMN version BIGINT NOT NULL DEFAULT 0;

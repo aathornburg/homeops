@@ -1,35 +1,41 @@
 import { useIsMutating, useMutation, useQueryClient } from "@tanstack/react-query";
-import { completeTask, undoCompleteTask } from "./api/mock-task-api";
-import { useContext } from "react";
-import { TaskSelectionContext } from "./task-selection-context";
+import { completeTask, undoCompleteTask } from "./api/task-api";
 import { incompleteTasksQueryOptions } from "./task-queries";
 import { notifications } from "@mantine/notifications";
 import { TodayCompletedNoticeComponent } from "../today/today-completed-notice";
 import { Check } from "lucide-react";
+import { useAside } from "../../shared/aside/aside-context";
 
 type CompleteTaskInput = {
+  householdId: string;
   taskId: string;
   taskTitle: string;
+  expectedVersion: number;
 };
 
 export function useCompleteTask() {
-  const { closeTask } = useContext(TaskSelectionContext);
+  const { closeTask } = useAside();
   const queryClient = useQueryClient();
 
-  async function handleUndo(taskId: string, notificationId: string) {
-    await undoCompleteTask(taskId);
+  async function handleUndo(
+    householdId: string,
+    taskId: string,
+    expectedVersion: number,
+    notificationId: string,
+  ) {
+    await undoCompleteTask(householdId, taskId, expectedVersion);
     notifications.hide(notificationId);
 
     await queryClient.invalidateQueries({
-      queryKey: incompleteTasksQueryOptions.queryKey,
+      queryKey: incompleteTasksQueryOptions(householdId).queryKey,
     });
   }
 
   return useMutation({
     mutationKey: ['tasks', 'complete'],
-    mutationFn: ({ taskId }: CompleteTaskInput) =>
-      completeTask(taskId),
-    onSuccess: (_result, { taskId, taskTitle }) => {
+    mutationFn: ({ householdId, taskId, expectedVersion }: CompleteTaskInput) =>
+      completeTask(householdId, taskId, expectedVersion),
+    onSuccess: (result, { householdId, taskId, taskTitle }) => {
       closeTask(taskId);
 
       const notificationId = crypto.randomUUID();
@@ -38,7 +44,8 @@ export function useCompleteTask() {
         message: (
           <TodayCompletedNoticeComponent
             taskTitle={ taskTitle }
-            onUndo={ () => handleUndo(taskId, notificationId) }
+            description="Task completed"
+            onUndo={ () => handleUndo(householdId, taskId, result.version, notificationId) }
           />
         ),
         autoClose: false,
@@ -54,7 +61,7 @@ export function useCompleteTask() {
       });
 
       return queryClient.invalidateQueries({
-        queryKey: incompleteTasksQueryOptions.queryKey,
+        queryKey: incompleteTasksQueryOptions(householdId).queryKey,
       });
     }
   });

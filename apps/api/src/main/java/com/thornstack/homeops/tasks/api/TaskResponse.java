@@ -7,6 +7,7 @@ import java.time.LocalDate;
 
 public record TaskResponse(
     String taskId,
+    long version,
     String title,
     TaskStatus status,
     TaskAssigneeResponse assignee,

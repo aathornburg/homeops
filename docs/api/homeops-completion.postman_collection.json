@@ -1,0 +1,308 @@
+{
+  "info": {
+    "name": "HomeOps - Task completion acceptance",
+    "description": "Import into Bruno as a Postman Collection. Start the configured local API and PostgreSQL, then send requests individually in numbered order. This collection sends no requests during import and contains no scripts.\n\nBefore request 07, copy the version from request 01 into collection variable originalVersion (digits only). After successful completion, copy the returned version into completedVersion. Both start empty deliberately. If the importer places variables in an environment, select that environment. Review each response before proceeding; do not run the collection unattended.\n\nThe seeded development task must initially be open, unblocked, unarchived and eligible for completion. Successful request 07 permanently completes that task until a restore path is implemented. Change taskId before starting if necessary. If completion returns 409, inspect state; do not blindly refresh originalVersion and retry.\n\nExpect 400 for invalid versions, 200 for completion, 409 for stale-version/already-completed conflicts, and 404 for missing task/wrong household. Compare GET results and database state manually. Rejected writes must not change version or timestamps. Blocked/archived/cancelled fixtures, known second-household isolation, and deterministic concurrent-write testing are outside this collection. Sequential conflicts do not exercise the optimistic-lock race handler.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "householdId",
+      "value": "10000000-0000-0000-0000-000000000001",
+      "type": "string"
+    },
+    {
+      "key": "taskId",
+      "value": "40000000-0000-0000-0000-000000000001",
+      "type": "string"
+    },
+    {
+      "key": "originalVersion",
+      "value": "",
+      "type": "string",
+      "description": "Before 07: enter the numeric version returned by 01. Keep it unchanged afterward."
+    },
+    {
+      "key": "completedVersion",
+      "value": "",
+      "type": "string",
+      "description": "After 07: enter its returned numeric version for request 11."
+    },
+    {
+      "key": "missingTaskId",
+      "value": "00000000-0000-0000-0000-000000000000",
+      "type": "string"
+    },
+    {
+      "key": "otherHouseholdId",
+      "value": "00000000-0000-0000-0000-000000000000",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 - Read task and record originalVersion",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/households/{{householdId}}/tasks/{{taskId}}",
+        "description": "Expect 200, status=open, completedAt=null and capabilities.canComplete=true. Copy version to originalVersion. Record the response for comparison; stop if the task is ineligible."
+      },
+      "response": []
+    },
+    {
+      "name": "02 - List incomplete tasks before completion",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/households/{{householdId}}/tasks?status=open&archived=false",
+        "description": "Expect 200 and the selected task present. This also checks lowercase status query conversion."
+      },
+      "response": []
+    },
+    {
+      "name": "03 - Missing version - expect 400",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/households/{{householdId}}/tasks/{{taskId}}/complete",
+        "description": "Expect 400; no state changes."
+      },
+      "response": []
+    },
+    {
+      "name": "04 - Null version - expect 400",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"expectedVersion\":null}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/households/{{householdId}}/tasks/{{taskId}}/complete",
+        "description": "Expect 400; no state changes."
+      },
+      "response": []
+    },
+    {
+      "name": "05 - Negative version - expect 400",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"expectedVersion\":-1}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/households/{{householdId}}/tasks/{{taskId}}/complete",
+        "description": "Expect 400; no state changes."
+      },
+      "response": []
+    },
+    {
+      "name": "06 - Verify validation left task unchanged",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/households/{{householdId}}/tasks/{{taskId}}",
+        "description": "Expect 200 and the same version, status and timestamps as request 01."
+      },
+      "response": []
+    },
+    {
+      "name": "07 - Complete task once - expect 200",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"expectedVersion\":{{originalVersion}}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/households/{{householdId}}/tasks/{{taskId}}/complete",
+        "description": "Set originalVersion from request 01 before sending. Expect status=completed, non-null completedAt, version=originalVersion+1 and capabilities.canComplete=false. Other details remain unchanged. Copy returned version to completedVersion. If it conflicts, stop and inspect."
+      },
+      "response": []
+    },
+    {
+      "name": "08 - Verify persisted completion",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/households/{{householdId}}/tasks/{{taskId}}",
+        "description": "Expect 200 matching request 07. Compare status, completedAt and version with DBeaver columns status, completed_at and version."
+      },
+      "response": []
+    },
+    {
+      "name": "09 - List incomplete tasks after completion",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/households/{{householdId}}/tasks?status=open&archived=false",
+        "description": "Expect 200 with selected task absent. Empty array is valid."
+      },
+      "response": []
+    },
+    {
+      "name": "10 - Reject stale original version - expect 409",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"expectedVersion\":{{originalVersion}}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/households/{{householdId}}/tasks/{{taskId}}/complete",
+        "description": "Keep originalVersion equal to the PRE-completion version. Expect 409 from version mismatch. No changes."
+      },
+      "response": []
+    },
+    {
+      "name": "11 - Reject already-completed task - expect 409",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"expectedVersion\":{{completedVersion}}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/households/{{householdId}}/tasks/{{taskId}}/complete",
+        "description": "Set completedVersion to the version returned by successful request 07. Expect 409 from the eligibility guard, despite a matching version. No changes."
+      },
+      "response": []
+    },
+    {
+      "name": "12 - Verify conflicts left completion unchanged",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/households/{{householdId}}/tasks/{{taskId}}",
+        "description": "Expect 200 with the same version, completedAt and other fields as request 08."
+      },
+      "response": []
+    },
+    {
+      "name": "13 - Missing task - expect 404",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"expectedVersion\":0}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/households/{{householdId}}/tasks/{{missingTaskId}}/complete",
+        "description": "Expect 404, assuming missingTaskId is absent. Zero is a valid request version; lookup happens before version comparison."
+      },
+      "response": []
+    },
+    {
+      "name": "14 - Wrong household - expect 404",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"expectedVersion\":0}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/households/{{otherHouseholdId}}/tasks/{{taskId}}/complete",
+        "description": "Expect 404 for the real task under a nonexistent household. A known second-household fixture remains additional isolation coverage."
+      },
+      "response": []
+    }
+  ]
+}

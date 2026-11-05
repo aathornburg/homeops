@@ -6,43 +6,48 @@ import { useState } from "react";
 import { GlobalSearch } from "../../features/search/globalSearch";
 import { GlobalSearchIconTrigger } from "../../features/search/globalSearchIconTrigger";
 import { TaskDetails } from "../../features/tasks/task-details";
-import { TaskSelectionContext } from "../../features/tasks/task-selection-context";
+import { HouseholdContext } from "../../features/household/household-context";
+import { UnsavedChangesProvider } from "../../shared/unsaved-changes/unsaved-changes-provider";
+import { useUnsavedChanges } from "../../shared/unsaved-changes/unsaved-changes-context";
+import { AsideProvider } from "../../shared/aside/aside-provider";
+import { useAside } from "../../shared/aside/aside-context";
+import { CreateTaskDetails } from "../../features/tasks/create-task-details";
 
 export const Route = createFileRoute('/_postAuth')({
-  component: PostAuthShell,
-})
+  component: PostAuthRoute,
+});
+
+function PostAuthRoute() {
+  return (
+    <UnsavedChangesProvider>
+      <AsideProvider>
+        <PostAuthShell />
+      </AsideProvider>
+    </UnsavedChangesProvider>
+  );
+}
 
 function PostAuthShell() {
   const [opened, { open, close }] = useDisclosure();
-  const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
+  const { isSaving, requestLeave } = useUnsavedChanges();
+  const { asideState, isAsideOpen, closeTask } = useAside();
   const households = [
-    { id: '1', name: 'Household 1' },
-    { id: '2', name: 'Household 2' },
-    { id: '3', name: 'Household 3' },
+    { id: '10000000-0000-0000-0000-000000000001', name: 'Household 1' },
+    { id: '20000000-0000-0000-0000-000000000002', name: 'Household 2' },
+    { id: '30000000-0000-0000-0000-000000000003', name: 'Household 3' },
   ];
-  const ALL_HOUSEHOLDS = { id: 'all', name: 'All households' };
-  const [householdId, setHouseholdId] = useState<string>('1');
+  // const ALL_HOUSEHOLDS = { id: 'all', name: 'All households' };
+  const [householdId, setHouseholdId] = useState<string>('10000000-0000-0000-0000-000000000001');
   const combobox = useCombobox({
     onDropdownClose: () => combobox.resetSelectedOption()
   });
-  const selectedHousehold = householdId === ALL_HOUSEHOLDS.id ? ALL_HOUSEHOLDS : households.find((household) => household.id === householdId);
+  // const selectedHousehold = householdId === ALL_HOUSEHOLDS.id ? ALL_HOUSEHOLDS : households.find((household) => household.id === householdId);
+  const selectedHousehold = households.find((household) => household.id === householdId);
 
   return (
-    <TaskSelectionContext.Provider
+    <HouseholdContext.Provider
       value={{
-        selectedTaskId,
-        selectTask: setSelectedTaskId,
-        closeTask: (taskId) => {
-          setSelectedTaskId(currentId => {
-            // Close the details aside if no taskId is passed in, or if the one
-            // that's passed in is the same as the one being used for the details
-            if (taskId === undefined || currentId === taskId) {
-              return null;
-            }
-
-            return currentId;
-          })
-        }
+        householdId
       }}
     >
       <AppShell
@@ -58,9 +63,9 @@ function PostAuthShell() {
           width: 420,
           breakpoint: 'lg',
           collapsed: {
-            desktop: selectedTaskId === null,
-            mobile: true,
-          },
+            desktop: !isAsideOpen,
+            mobile: !isAsideOpen
+          }
         }}
       >
         <AppShell.Header
@@ -143,10 +148,18 @@ function PostAuthShell() {
             </div>
             <Combobox
               store={combobox}
-              onOptionSubmit={(value) => {
-                setHouseholdId(value);
-                combobox.closeDropdown();
-              }}
+              onOptionSubmit={
+                (value) => {
+                  if (value !== householdId) {
+                    requestLeave(() => {
+                      closeTask();
+                      setHouseholdId(value);
+                    });
+                  }
+
+                  combobox.closeDropdown();
+                }
+              }
               classNames={{
                 dropdown: "bg-(color:--color-background-panel)! border-1 border-(color:--color-border-default)! rounded mt-1",
                 option: "px-4 py-2 mb-1 hover:bg-(color:--color-surface-hover)! aria-selected:bg-(color:--color-selected)! aria-selected:text-(color:--color-text-primary)!",
@@ -158,6 +171,7 @@ function PostAuthShell() {
                   type="button"
                   multiline
                   pointer
+                  disabled={isSaving}
                   className="mt-8"
                   classNames={{
                     input: "py-3! bg-(color:--color-background-panel)! border-1 border-(color:--color-border-default)! rounded text-(color:--color-text-primary)! hover:bg-(color:--color-surface-hover)! focus-visible:outline-2 focus-visible:outline-(color:--color-focus-ring)!",
@@ -180,7 +194,9 @@ function PostAuthShell() {
                   </Group>
                 </InputBase>
               </Combobox.Target>
-              <Combobox.Dropdown>
+              <Combobox.Dropdown
+
+              >
                 <Combobox.Options>
                   {households.map((household) => {
                     const selected = household.id === householdId;
@@ -197,13 +213,13 @@ function PostAuthShell() {
                     );
                   })}
                   <Divider my="xs" aria-hidden="true" color="var(--color-border-subtle)" />
-                  <Combobox.Option
+                  {/* <Combobox.Option
                     value={ALL_HOUSEHOLDS.id}
                     active={ALL_HOUSEHOLDS.id === householdId}
                     aria-selected={ALL_HOUSEHOLDS.id === householdId}
                   >
                     {ALL_HOUSEHOLDS.name}
-                  </Combobox.Option>
+                  </Combobox.Option> */}
                 </Combobox.Options>
               </Combobox.Dropdown>
             </Combobox>
@@ -227,12 +243,16 @@ function PostAuthShell() {
           </Link>
         </AppShell.Navbar>
         <AppShell.Aside p={0} aria-label="Task details">
-          <TaskDetails />
+          {
+            asideState.mode === 'add-task'
+            ? <CreateTaskDetails />
+            : <TaskDetails />
+          }
         </AppShell.Aside>
         <AppShell.Main>
           <Outlet />
         </AppShell.Main>
       </AppShell>
-    </TaskSelectionContext.Provider>
+    </HouseholdContext.Provider>
   );
 }

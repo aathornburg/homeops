@@ -5,6 +5,7 @@ import type { TaskApiDto, UpdateTaskInput } from "./types";
 const mockTasks: TaskApiDto[] = [
   {
     taskId: 'task-replace-air-filter',
+    version: 0,
     title: 'Replace HVAC air filter',
     instructions: {
       type: 'doc',
@@ -72,6 +73,7 @@ const mockTasks: TaskApiDto[] = [
   },
   {
     taskId: 'task-pick-up-groceries',
+    version: 0,
     title: 'Pick up groceries',
     instructions: null,
 
@@ -99,6 +101,7 @@ const mockTasks: TaskApiDto[] = [
   },
   {
     taskId: 'task-schedule-electrician',
+    version: 0,
     title: 'Schedule electrician visit',
     instructions: null,
 
@@ -129,6 +132,7 @@ const mockTasks: TaskApiDto[] = [
   },
   {
     taskId: 'task-measure-office-window',
+    version: 0,
     title: 'Measure office window for blinds',
     instructions: null,
 

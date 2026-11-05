@@ -1,5 +1,4 @@
-import { useContext, useEffect, useState } from "react";
-import { TaskSelectionContext } from "./task-selection-context";
+import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { incompleteTasksQueryOptions } from "./task-queries";
 import { ClipboardList, UserRound, X } from "lucide-react";
@@ -14,37 +13,54 @@ import { useEditor } from '@tiptap/react';
 import type { TaskModel } from "./types";
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { createTaskFormSchema, type TaskFormValues } from "./task-form-schema";
+import { createTaskFormSchema, type TaskEditorValues } from "./task-form-schema";
 import type { TaskApiDto, UpdateTaskInput } from "./api/types";
-import { updateTask } from "./api/mock-task-api";
+import { useHousehold } from "../household/household-context";
+import { householdMembersQueryOptions } from "../household/household-queries";
+import { projectQueryOptions } from "../projects/project-queries";
+import { TaskEditorOptionsState } from "./task-editor-options-state";
+import { useUpdateTask } from "./update-task";
+import { useUnsavedChanges } from "../../shared/unsaved-changes/unsaved-changes-context";
+import type { Node as ProseMirrorNode } from "@tiptap/pm/model";
+import { ApiError } from "../../shared/types";
+import { useAside } from "../../shared/aside/aside-context";
+import { TaskEditor } from "./task-editor";
 
 export function TaskDetails() {
-  const { selectedTaskId } = useContext(TaskSelectionContext);
+  const { asideState } = useAside();
 
-  if (selectedTaskId === null) return null;
+  if (asideState.mode !== 'view-task' && asideState.mode !== 'edit-task') return null;
 
   return (
     <SelectedTaskDetails
-      key={selectedTaskId}
-      selectedTaskId={selectedTaskId}
+      key={asideState.taskId}
+      selectedTaskId={asideState.taskId}
     />
   );
 }
+
+type TaskEditSession = {
+  householdId: string;
+  originalTask: TaskModel;
+};
 
 function SelectedTaskDetails({
   selectedTaskId
   }: { selectedTaskId: string }) {
   
   // Hooks
-  const tasksQuery = useQuery(incompleteTasksQueryOptions);
+  const { householdId } = useHousehold();
+  const { requestLeave } = useUnsavedChanges();
+  const tasksQuery = useQuery(incompleteTasksQueryOptions(householdId));
   const completion = useCompleteTask();
-  const { closeTask } = useContext(TaskSelectionContext);
+  const update = useUpdateTask();
+  const { closeTask } = useAside();
   const selectedTask = tasksQuery.data?.find((task) => task.taskId === selectedTaskId) ?? null;
   const isCompleting = useIsCompletingTask(selectedTask?.taskId || null);
   const isBlocked = selectedTask?.isBlocked;
   const canComplete = !!selectedTask?.capabilities.canComplete;
   const completable = !isCompleting && canComplete && !isBlocked;
-  const [isEditing, setIsEditing] = useState(false);
+  const [editSession, setEditSession] = useState<TaskEditSession | null>(null);
   
   if (selectedTaskId === null) return null;
 
@@ -54,20 +70,26 @@ function SelectedTaskDetails({
     }
 
     completion.mutate({
+      householdId: householdId,
       taskId: selectedTask.taskId,
-      taskTitle: selectedTask.title
+      taskTitle: selectedTask.title,
+      expectedVersion: selectedTask.version
+    });
+  }
+
+  function handleBeginEdit() {
+    if (!selectedTask) return;
+
+    setEditSession({
+      householdId,
+      originalTask: structuredClone(selectedTask),
     });
   }
 
   return (
-    isEditing
+    editSession !== null
     ? <EditTaskDetailsComponent
-        selectedTask={ selectedTask }
-        completable={ completable }
-        isCompleting={ isCompleting }
-        onClose={ () => { closeTask(); } }
-        onSave={ (updateTaskInput) => updateTask(updateTaskInput) }
-        onView={ () => { setIsEditing(false); } }
+        selectedTask={ editSession.originalTask }
       />
     : <ViewTaskDetailsComponent
         selectedTask={ selectedTask }
@@ -76,7 +98,7 @@ function SelectedTaskDetails({
         completionFailure={ completion.isError && completion.variables?.taskId === selectedTaskId }
         onClose={ () => { closeTask(); } }
         onComplete={ handleCompleteTask }
-        onEdit={ () => { setIsEditing(true); } }
+        onEdit={ handleBeginEdit }
      />
   );
 }
@@ -170,7 +192,7 @@ function ViewTaskDetailsComponent({
               <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-(--color-selected) text-(--color-action-primary)">
                 <UserRound size={15} aria-hidden="true" />
               </span>
-              <span className="wrap-anywhere">{ selectedTask?.assignee.displayName }</span>
+              <span className="wrap-anywhere">{ selectedTask?.assignee?.displayName || 'Unassigned' }</span>
             </dd>
           </div>
           <div className="min-w-0">
@@ -195,7 +217,7 @@ function ViewTaskDetailsComponent({
                   {
                     renderToReactElement({
                       extensions: [StarterKit],
-                      content: selectedTask.instructions,
+                      content: structuredClone(selectedTask?.instructions),
                     })
                   }
                 </div>
@@ -208,285 +230,272 @@ function ViewTaskDetailsComponent({
   );
 }
 
-type EditTaskDetailsComponentProps = {
-  selectedTask: TaskModel | null,
-  completable: boolean,
-  isCompleting: boolean,
-  onClose: () => void,
-  onSave: (input: UpdateTaskInput) => Promise<TaskApiDto>,
-  onView: () => void
-}
-
 // Temporary
-const memberOptions = [
-  { householdMemberId: 'member-alex', displayName: 'Alex' },
-  { householdMemberId: 'member-jordan', displayName: 'Jordan' },
-];
+// const memberOptions = [
+//   { householdMemberId: 'member-alex', displayName: 'Alex' },
+//   { householdMemberId: 'member-jordan', displayName: 'Jordan' },
+// ];
 
-const projectOptions = [
-  {
-    projectId: 'project-update-kitchen-lighting',
-    title: 'Update kitchen lighting',
-  },
-  {
-    projectId: 'project-finish-home-office',
-    title: 'Finish home office',
-  },
-];
+// const projectOptions = [
+//   {
+//     projectId: 'project-update-kitchen-lighting',
+//     title: 'Update kitchen lighting',
+//   },
+//   {
+//     projectId: 'project-finish-home-office',
+//     title: 'Finish home office',
+//   },
+// ];
 
-function EditTaskDetailsComponent({
-  selectedTask,
-  onClose,
-  onView,
-  onSave
-}: EditTaskDetailsComponentProps) {
+function EditTaskDetailsComponent({ selectedTask }: { selectedTask: TaskModel }) {
   const [saveError, setSaveError] = useState<string | null>(null);
+  const [editSession, setEditSession] = useState<TaskEditSession | null>(null);
+  const update = useUpdateTask();
+  const { viewTask, closeTask } = useAside();
+  const initialValues = {
+    title: selectedTask?.title ?? '',
+    assigneeId: selectedTask?.assignee?.householdMemberId ?? '',
+    projectId: selectedTask?.project?.projectId ?? '',
+    scheduledDate: selectedTask?.scheduledDate ?? '',
+    dueDate: selectedTask?.dueDate ?? '',
+    instructions: selectedTask?.instructions ?? null
+  };
 
-  const taskFormSchema = createTaskFormSchema(
-    memberOptions.map((member) => member.householdMemberId),
-    projectOptions.map((project) => project.projectId)
-  );
+  async function onSubmit(values: TaskEditorValues) {
+    if (!selectedTask) return;
 
-  const {
-    register,
-    handleSubmit,
-    formState: { errors, isSubmitting },
-  } = useForm<TaskFormValues>({
-    resolver: zodResolver(taskFormSchema),
-    defaultValues: {
-      title: selectedTask?.title ?? '',
-      assigneeId: selectedTask?.assignee.householdMemberId ?? '',
-      projectId: selectedTask?.project?.projectId ?? '',
-      scheduledDate: selectedTask?.scheduledDate ?? '',
-      dueDate: selectedTask?.dueDate ?? '',
-    },
-    mode: 'onSubmit',
-    reValidateMode: 'onChange',
-  });
-
-  const editor = useEditor({
-    extensions: [StarterKit],
-    content: selectedTask?.instructions ?? '',
-    shouldRerenderOnTransaction: true,
-  });
-
-  // Any time editor or isSubmitting changes, update if the editor is editable
-  useEffect(() => {
-    editor?.setEditable(!isSubmitting, false);
-  }, [editor, isSubmitting]);
-
-  async function onValidSubmit(values: TaskFormValues) {
-    if (!selectedTask || !editor) return;
+    const currentEditSession = editSession;
+    if (!currentEditSession) {
+      throw new Error("No active task edit session");
+    }
 
     setSaveError(null);
 
     const input: UpdateTaskInput = {
       taskId: selectedTask.taskId,
+      expectedVersion: selectedTask.version,
       title: values.title,
-      assigneeId: values.assigneeId,
+      assigneeId: values.assigneeId === '' ? null : values.assigneeId,
       projectId: values.projectId === '' ? null : values.projectId,
       scheduledDate:
         values.scheduledDate === '' ? null : values.scheduledDate,
       dueDate: values.dueDate === '' ? null : values.dueDate,
-      instructions: editor.isEmpty ? null : editor.getJSON(),
+      instructions: values.instructions?.isEmpty ? values.instructions.getJSON() : null,
     };
 
     try {
-      await onSave(input);
-    } catch {
-      setSaveError("Couldn't save your changes. Try again.");
+      await update.mutateAsync({
+        householdId: currentEditSession.householdId,
+        input,
+        originalTask: currentEditSession.originalTask
+      });
+      setEditSession(null);
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 409) {
+        setSaveError("This task changed while you were editing. Your changes haven't been saved. Copy anything you want to keep, then refresh to load the latest version.");
+      } else {
+        setSaveError("Couldn't save your changes. Try again.");
+      }
     }
   }
 
   return (
-    <form
-      noValidate
-      onSubmit={handleSubmit(onValidSubmit)}
-      aria-labelledby="edit-task-heading"
-      aria-busy={isSubmitting}
-      className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden bg-(--color-surface) text-left text-(--color-text-secondary) relative isolate"
-    >
-      {isSubmitting && (
-        <div className="absolute inset-0 z-10 flex items-center justify-center backdrop-blur-xs">
-          <div role="status" className="flex flex-col items-center gap-2">
-            <Loader aria-hidden="true" type="dots" />
-            <span className="text-sm">Saving changes…</span>
-          </div>
-        </div>
-      )}
-      <div className="flex shrink-0 items-center justify-between gap-3 border-b border-(--color-border-default) px-6 py-2">
-        <span className="text-xs text-(--color-text-muted)">Task details</span>
-        <button
-          type="button"
-          disabled={isSubmitting}
-          onClick={onClose}
-          aria-label="Close task details"
-          className="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-lg text-(--color-text-secondary) hover:bg-(--color-surface-hover) hover:text-(--color-text-primary) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-focus-ring)"
-        >
-          <X size={20} strokeWidth={1.7} aria-hidden="true" />
-        </button>
+    <TaskEditor
+      mode="edit"
+      initialValues={initialValues}
+      onCancel={ () => viewTask(selectedTask.taskId) }
+      onClose={closeTask}
+      onSubmit={onSubmit}
+    />
+        // <form
+        //   noValidate
+        //   onSubmit={handleSubmit(onValidSubmit)}
+        //   aria-labelledby="edit-task-heading"
+        //   aria-busy={isSubmitting}
+        //   className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden bg-(--color-surface) text-left text-(--color-text-secondary) relative isolate"
+        // >
+        //   {isSubmitting && (
+        //     <div className="absolute inset-0 z-10 flex items-center justify-center backdrop-blur-xs">
+        //       <div role="status" className="flex flex-col items-center gap-2">
+        //         <Loader aria-hidden="true" type="dots" />
+        //         <span className="text-sm">Saving changes…</span>
+        //       </div>
+        //     </div>
+        //   )}
+        //   <div className="flex shrink-0 items-center justify-between gap-3 border-b border-(--color-border-default) px-6 py-2">
+        //     <span className="text-xs text-(--color-text-muted)">Task details</span>
+        //     <button
+        //       type="button"
+        //       disabled={isSubmitting}
+        //       onClick={onClose}
+        //       aria-label="Close task details"
+        //       className="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-lg text-(--color-text-secondary) hover:bg-(--color-surface-hover) hover:text-(--color-text-primary) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-focus-ring)"
+        //     >
+        //       <X size={20} strokeWidth={1.7} aria-hidden="true" />
+        //     </button>
 
-      </div>
+        //   </div>
 
-      <header className="shrink-0 border-b border-(--color-border-default) bg-(--color-selected) px-6 py-5">
-        <h2 id="edit-task-heading" className="m-0! font-(family-name:--sans)! text-2xl! leading-snug! font-bold! tracking-[-0.01em] text-(--color-text-primary)">
-          Edit task
-        </h2>
-        <p className="mb-0 mt-2 text-sm leading-relaxed">Keep the details clear for whoever takes this on.</p>
-      </header>
+        //   <header className="shrink-0 border-b border-(--color-border-default) bg-(--color-selected) px-6 py-5">
+        //     <h2 id="edit-task-heading" className="m-0! font-(family-name:--sans)! text-2xl! leading-snug! font-bold! tracking-[-0.01em] text-(--color-text-primary)">
+        //       Edit task
+        //     </h2>
+        //     <p className="mb-0 mt-2 text-sm leading-relaxed">Keep the details clear for whoever takes this on.</p>
+        //   </header>
 
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 py-6">
-        {/* Presentation scaffold: enable fields when draft state is connected. */}
-        <fieldset disabled={isSubmitting} className="m-0 min-w-0 border-0 p-0">
-          <legend className="sr-only">Task details</legend>
-          <label htmlFor="edit-task-title" className="mb-2 block text-sm font-bold text-(--color-text-primary)">Task name</label>
-          <input
-            id="edit-task-title"
-            type="text"
-            {...register('title')}
-            aria-invalid={Boolean(errors.title)}
-            aria-describedby={errors.title ? 'edit-task-title-error' : undefined}
-            className="min-h-11 w-full rounded-lg border border-(--color-border-default) bg-(--color-surface) px-3 py-2.5 text-base text-(--color-text-primary) disabled:cursor-not-allowed disabled:opacity-100"
-          />
-          {errors.title && (
-            <p
-              id="edit-task-title-error"
-              role="alert"
-              className="mt-1 text-sm text-(--color-status-danger)"
-            >
-              {errors.title.message}
-            </p>
-          )}
+        //   <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 py-6">
+        //     {/* Presentation scaffold: enable fields when draft state is connected. */}
+        //     <fieldset disabled={isSubmitting} className="m-0 min-w-0 border-0 p-0">
+        //       <legend className="sr-only">Task details</legend>
+        //       <label htmlFor="edit-task-title" className="mb-2 block text-sm font-bold text-(--color-text-primary)">Task name</label>
+        //       <input
+        //         id="edit-task-title"
+        //         type="text"
+        //         {...register('title')}
+        //         aria-invalid={Boolean(errors.title)}
+        //         aria-describedby={errors.title ? 'edit-task-title-error' : undefined}
+        //         className="min-h-11 w-full rounded-lg border border-(--color-border-default) bg-(--color-surface) px-3 py-2.5 text-base text-(--color-text-primary) disabled:cursor-not-allowed disabled:opacity-100"
+        //       />
+        //       {errors.title && (
+        //         <p
+        //           id="edit-task-title-error"
+        //           role="alert"
+        //           className="mt-1 text-sm text-(--color-status-danger)"
+        //         >
+        //           {errors.title.message}
+        //         </p>
+        //       )}
 
-          <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-5">
-            <div className="min-w-0">
-              <label htmlFor="edit-task-assignee" className="mb-2 block text-sm font-bold text-(--color-text-primary)">Assigned to</label>
-              <select
-                id="edit-task-assignee"
-                {...register('assigneeId')}
-                aria-invalid={Boolean(errors.assigneeId)}
-                aria-describedby={errors.assigneeId ? 'edit-task-assignee-error' : undefined}
-                className="min-h-11 w-full min-w-0 rounded-lg border border-(--color-border-default) bg-(--color-surface) px-3 py-2.5 text-sm text-(--color-text-primary) disabled:cursor-not-allowed disabled:opacity-100"
-              >
-                {
-                  memberOptions.map((member) => (
-                    <option key={member.householdMemberId} value={member.householdMemberId}>{member.displayName}</option>
-                  ))
-                }
-              </select>
-              {errors.assigneeId && (
-                <p
-                  id="edit-task-assignee-error"
-                  role="alert"
-                  className="mt-1 text-sm text-(--color-status-danger)"
-                >
-                  {errors.assigneeId.message}
-                </p>
-              )}
-            </div>
-            <div className="min-w-0">
-              <label htmlFor="edit-task-project" className="mb-2 block text-sm font-bold text-(--color-text-primary)">Project</label>
-              <select
-                id="edit-task-project"
-                {...register('projectId')}
-                aria-invalid={Boolean(errors.projectId)}
-                aria-describedby={errors.projectId ? 'edit-task-project-error' : undefined}
-                className="min-h-11 w-full min-w-0 rounded-lg border border-(--color-border-default) bg-(--color-surface) px-3 py-2.5 text-sm text-(--color-text-primary) disabled:cursor-not-allowed disabled:opacity-100"
-              >
-                {
-                  projectOptions.map((project) => (
-                    <option key={project.projectId} value={project.projectId}>{project.title}</option>
-                  ))
-                }
-                <option value="">No project</option>
-              </select>
-              {errors.projectId && (
-                <p
-                  id="edit-task-project-error"
-                  role="alert"
-                  className="mt-1 text-sm text-(--color-status-danger)"
-                >
-                  {errors.projectId.message}
-                </p>
-              )}
-            </div>
-            <div className="min-w-0">
-              <label htmlFor="edit-task-planned" className="mb-2 block text-sm font-bold text-(--color-text-primary)">Planned for</label>
-              <input
-                id="edit-task-planned"
-                type="date"
-                {...register('scheduledDate')}
-                aria-invalid={Boolean(errors.scheduledDate)}
-                aria-describedby={errors.scheduledDate ? 'edit-task-scheduled-date-error' : undefined}
-                className="min-h-11 w-full min-w-0 rounded-lg border border-(--color-border-default) bg-(--color-surface) px-2 py-2.5 text-sm text-(--color-text-primary) disabled:cursor-not-allowed disabled:opacity-100"
-              />
-              {errors.scheduledDate && (
-                <p
-                  id="edit-task-scheduled-date-error"
-                  role="alert"
-                  className="mt-1 text-sm text-(--color-status-danger)"
-                >
-                  {errors.scheduledDate.message}
-                </p>
-              )}
-            </div>
-            <div className="min-w-0">
-              <label htmlFor="edit-task-due" className="mb-2 block text-sm font-bold text-(--color-text-primary)">Due by</label>
-              <input
-                id="edit-task-due"
-                type="date"
-                {...register('dueDate')}
-                aria-invalid={Boolean(errors.dueDate)}
-                aria-describedby={errors.dueDate ? 'edit-task-due-date-error' : undefined}
-                className="min-h-11 w-full min-w-0 rounded-lg border border-(--color-border-default) bg-(--color-surface) px-2 py-2.5 text-sm text-(--color-text-primary) disabled:cursor-not-allowed disabled:opacity-100"
-              />
-              {errors.dueDate && (
-                <p
-                  id="edit-task-due-date-error"
-                  role="alert"
-                  className="mt-1 text-sm text-(--color-status-danger)"
-                >
-                  {errors.dueDate.message}
-                </p>
-              )}
-            </div>
-          </div>
-        </fieldset>
+        //       <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-5">
+        //         <div className="min-w-0">
+        //           <label htmlFor="edit-task-assignee" className="mb-2 block text-sm font-bold text-(--color-text-primary)">Assigned to</label>
+        //           <select
+        //             id="edit-task-assignee"
+        //             {...register('assigneeId')}
+        //             aria-invalid={Boolean(errors.assigneeId)}
+        //             aria-describedby={errors.assigneeId ? 'edit-task-assignee-error' : undefined}
+        //             className="min-h-11 w-full min-w-0 rounded-lg border border-(--color-border-default) bg-(--color-surface) px-3 py-2.5 text-sm text-(--color-text-primary) disabled:cursor-not-allowed disabled:opacity-100"
+        //           >
+        //             {
+        //               householdMemberOptions?.map((member) => (
+        //                 <option key={member.householdMemberId} value={member.householdMemberId}>{member.displayName}</option>
+        //               ))
+        //             }
+        //             <option value="">Unassigned</option>
+        //           </select>
+        //           {errors.assigneeId && (
+        //             <p
+        //               id="edit-task-assignee-error"
+        //               role="alert"
+        //               className="mt-1 text-sm text-(--color-status-danger)"
+        //             >
+        //               {errors.assigneeId.message}
+        //             </p>
+        //           )}
+        //         </div>
+        //         <div className="min-w-0">
+        //           <label htmlFor="edit-task-project" className="mb-2 block text-sm font-bold text-(--color-text-primary)">Project</label>
+        //           <select
+        //             id="edit-task-project"
+        //             {...register('projectId')}
+        //             aria-invalid={Boolean(errors.projectId)}
+        //             aria-describedby={errors.projectId ? 'edit-task-project-error' : undefined}
+        //             className="min-h-11 w-full min-w-0 rounded-lg border border-(--color-border-default) bg-(--color-surface) px-3 py-2.5 text-sm text-(--color-text-primary) disabled:cursor-not-allowed disabled:opacity-100"
+        //           >
+        //             {
+        //               projectOptions?.map((project) => (
+        //                 <option key={project.projectId} value={project.projectId}>{project.title}</option>
+        //               ))
+        //             }
+        //             <option value="">No project</option>
+        //           </select>
+        //           {errors.projectId && (
+        //             <p
+        //               id="edit-task-project-error"
+        //               role="alert"
+        //               className="mt-1 text-sm text-(--color-status-danger)"
+        //             >
+        //               {errors.projectId.message}
+        //             </p>
+        //           )}
+        //         </div>
+        //         <div className="min-w-0">
+        //           <label htmlFor="edit-task-planned" className="mb-2 block text-sm font-bold text-(--color-text-primary)">Planned for</label>
+        //           <input
+        //             id="edit-task-planned"
+        //             type="date"
+        //             {...register('scheduledDate')}
+        //             aria-invalid={Boolean(errors.scheduledDate)}
+        //             aria-describedby={errors.scheduledDate ? 'edit-task-scheduled-date-error' : undefined}
+        //             className="min-h-11 w-full min-w-0 rounded-lg border border-(--color-border-default) bg-(--color-surface) px-2 py-2.5 text-sm text-(--color-text-primary) disabled:cursor-not-allowed disabled:opacity-100"
+        //           />
+        //           {errors.scheduledDate && (
+        //             <p
+        //               id="edit-task-scheduled-date-error"
+        //               role="alert"
+        //               className="mt-1 text-sm text-(--color-status-danger)"
+        //             >
+        //               {errors.scheduledDate.message}
+        //             </p>
+        //           )}
+        //         </div>
+        //         <div className="min-w-0">
+        //           <label htmlFor="edit-task-due" className="mb-2 block text-sm font-bold text-(--color-text-primary)">Due by</label>
+        //           <input
+        //             id="edit-task-due"
+        //             type="date"
+        //             {...register('dueDate')}
+        //             aria-invalid={Boolean(errors.dueDate)}
+        //             aria-describedby={errors.dueDate ? 'edit-task-due-date-error' : undefined}
+        //             className="min-h-11 w-full min-w-0 rounded-lg border border-(--color-border-default) bg-(--color-surface) px-2 py-2.5 text-sm text-(--color-text-primary) disabled:cursor-not-allowed disabled:opacity-100"
+        //           />
+        //           {errors.dueDate && (
+        //             <p
+        //               id="edit-task-due-date-error"
+        //               role="alert"
+        //               className="mt-1 text-sm text-(--color-status-danger)"
+        //             >
+        //               {errors.dueDate.message}
+        //             </p>
+        //           )}
+        //         </div>
+        //       </div>
+        //     </fieldset>
 
-        <section aria-labelledby="edit-task-instructions" className="mt-7 border-t border-(--color-border-default) pt-6">
-          <h3 id="edit-task-instructions" className="m-0! font-(family-name:--sans)! text-base! font-bold! text-(--color-text-primary)">What needs doing</h3>
-          <p className="mb-3 mt-1.5 text-sm leading-relaxed">Add helpful details or a short list of steps.</p>
-          {/* Replace this preview and toolbar with RichTextEditor when wiring the draft. */}
-          <RichTextEditor editor={editor}>
-            <fieldset
-              disabled={isSubmitting}
-              className="m-0 min-w-0 border-0 p-0"
-            >
-              <RichTextEditor.Toolbar>
-                <RichTextEditor.ControlsGroup>
-                  <RichTextEditor.Bold />
-                  <RichTextEditor.BulletList />
-                  <RichTextEditor.OrderedList />
-                </RichTextEditor.ControlsGroup>
+        //     <section aria-labelledby="edit-task-instructions" className="mt-7 border-t border-(--color-border-default) pt-6">
+        //       <h3 id="edit-task-instructions" className="m-0! font-(family-name:--sans)! text-base! font-bold! text-(--color-text-primary)">What needs doing</h3>
+        //       <p className="mb-3 mt-1.5 text-sm leading-relaxed">Add helpful details or a short list of steps.</p>
+        //       {/* Replace this preview and toolbar with RichTextEditor when wiring the draft. */}
+        //       <RichTextEditor editor={editor}>
+        //         <fieldset
+        //           disabled={isSubmitting}
+        //           className="m-0 min-w-0 border-0 p-0"
+        //         >
+        //           <RichTextEditor.Toolbar>
+        //             <RichTextEditor.ControlsGroup>
+        //               <RichTextEditor.Bold />
+        //               <RichTextEditor.BulletList />
+        //               <RichTextEditor.OrderedList />
+        //             </RichTextEditor.ControlsGroup>
 
-                <RichTextEditor.ControlsGroup>
-                  <RichTextEditor.Undo />
-                  <RichTextEditor.Redo />
-                </RichTextEditor.ControlsGroup>
-              </RichTextEditor.Toolbar>
-            </fieldset>
+        //             <RichTextEditor.ControlsGroup>
+        //               <RichTextEditor.Undo />
+        //               <RichTextEditor.Redo />
+        //             </RichTextEditor.ControlsGroup>
+        //           </RichTextEditor.Toolbar>
+        //         </fieldset>
 
-            <RichTextEditor.Content className="rich-text" />
-          </RichTextEditor>
-        </section>
-      </div>
+        //         <RichTextEditor.Content className="rich-text" />
+        //       </RichTextEditor>
+        //     </section>
+        //   </div>
 
-      <footer className="flex shrink-0 flex-wrap items-center justify-end gap-3 border-t border-(--color-border-default) bg-(--color-surface) px-6 py-4">
-        <Button type="button" disabled={isSubmitting} variant="secondary" onClick={onView} className="min-h-11 text-sm!">Cancel</Button>
-        {/* Save stays disabled until the update operation is implemented. */}
-        <Button type="submit" disabled={isSubmitting} className="min-h-11 text-sm!">Save changes</Button>
-        {saveError && <p role="alert">{saveError}</p>}
-      </footer>
-    </form>
+        //   <footer className="flex shrink-0 flex-wrap items-center justify-end gap-3 border-t border-(--color-border-default) bg-(--color-surface) px-6 py-4">
+        //     <Button type="button" disabled={isSubmitting} variant="secondary" onClick={onView} className="min-h-11 text-sm!">Cancel</Button>
+        //     {/* Save stays disabled until the update operation is implemented. */}
+        //     <Button type="submit" disabled={isSubmitting} className="min-h-11 text-sm!">Save changes</Button>
+        //     {saveError && <p role="alert">{saveError}</p>}
+        //   </footer>
+        // </form>
   );
 }

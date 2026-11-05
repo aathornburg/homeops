@@ -3,6 +3,7 @@ import type { CalendarDate } from "../../shared/types"
 
 export type TaskModel = {
   taskId: string
+  version: number
   title: string
   instructions: JSONContent | null
 
@@ -17,7 +18,7 @@ export type TaskModel = {
   assignee: {
     householdMemberId: string
     displayName: string
-  }
+  } | null
 
   isBlocked: boolean
   blockedDescription: string | null

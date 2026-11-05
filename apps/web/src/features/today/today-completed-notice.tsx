@@ -1,8 +1,10 @@
 import { useState } from "react";
 import { Button } from "../../shared/ui/button";
+import { ApiError } from "../../shared/types";
 
 type TodayCompletedNoticeProps = {
   taskTitle: string;
+  description: string;
   onUndo: () => Promise<void>;
 }
 
@@ -19,8 +21,15 @@ export function TodayCompletedNoticeComponent(todayCompletedNoticeProps: TodayCo
     setIsUndoing(true);
 
     await todayCompletedNoticeProps.onUndo()
-      .catch(() => {
-        setUndoError('We\'re having trouble with this right now');
+      .catch((error) => {
+        let errorMessage;
+        if (error instanceof ApiError && error.status === 409) {
+          errorMessage = 'This task has changed, so this action can no longer be undone';
+        } else {
+          errorMessage ='We\'re having trouble with this right now';
+        }
+
+        setUndoError(errorMessage);
       })
       .finally(() => {
         setIsUndoing(false);
@@ -30,7 +39,7 @@ export function TodayCompletedNoticeComponent(todayCompletedNoticeProps: TodayCo
   return (
     <div className="flex justify-between items-center gap-2">
       <div className="flex flex-col">
-        <span className="font-semibold text-(--color-text-primary)">Task completed</span>
+        <span className="font-semibold text-(--color-text-primary)">{ todayCompletedNoticeProps.description }</span>
         <span>{ todayCompletedNoticeProps.taskTitle }</span>
         {
           undoError ? <span role="alert" className="text-(color:--color-status-danger)">{ undoError }</span> : null

@@ -1,14 +1,34 @@
 package com.thornstack.homeops.tasks.api;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonValue;
+import jakarta.persistence.EnumeratedValue;
 
 public enum TaskStatus {
-    @JsonProperty("open")
-    OPEN,
+    OPEN("open"),
+    COMPLETED("completed"),
+    CANCELLED("cancelled");
 
-    @JsonProperty("completed")
-    COMPLETED,
+    @EnumeratedValue
+    private final String value;
 
-    @JsonProperty("cancelled")
-    CANCELLED
+    TaskStatus(String value) {
+        this.value = value;
+    }
+
+    @JsonValue
+    public String getValue() {
+        return value;
+    }
+
+    public static TaskStatus fromValue(String value) {
+        for (TaskStatus status : values()) {
+            if (status.value.equals(value)) {
+                return status;
+            }
+        }
+
+        throw new IllegalArgumentException(
+                "Unknown task status: " + value
+        );
+    }
 }

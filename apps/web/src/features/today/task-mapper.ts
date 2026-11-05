@@ -4,6 +4,7 @@ import type { TaskModel } from "../tasks/types";
 export function mapTaskToTodayTaskProjection(task: TaskModel): TodayTaskProjection {
   return {
     referenceTaskId: task.taskId,
+    version: task.version,
     title: task.title,
     destination: '/tasks',
     taskCompletionState: {
@@ -19,9 +20,9 @@ export function mapTaskToTodayTaskProjection(task: TaskModel): TodayTaskProjecti
       id: task.project.projectId,
       title: task.project.title
     } : null,
-    assigneeProjection: {
+    assigneeProjection: task.assignee ? {
       memberId: task.assignee.householdMemberId,
       name: task.assignee.displayName
-    }
+    } : null
   };
 }

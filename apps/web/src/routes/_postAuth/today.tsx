@@ -4,17 +4,16 @@ import { groupTasks } from '../../features/today/task-grouper';
 import { formatFullReadableDate, parseCalendarDate } from '../../shared/calendar-date';
 import dayjs from 'dayjs';
 import { prepareTodayPresentation } from '../../features/today/task-presenter';
-import { LinkButton } from '../../shared/ui/linkButton';
 import { CalendarClock, Check, CircleAlert, Lock, Plus, Sparkle, Sun } from 'lucide-react';
 import { Checkbox, Loader } from '@mantine/core';
 import type { CalendarDate } from '../../shared/types';
 import { Button } from '../../shared/ui/button';
-import { useContext } from 'react';
-import { TaskSelectionContext } from '../../features/tasks/task-selection-context';
 import { useQuery } from '@tanstack/react-query';
 import { incompleteTasksQueryOptions } from '../../features/tasks/task-queries';
 import { mapTaskToTodayTaskProjection } from '../../features/today/task-mapper';
 import { useCompleteTask, useIsCompletingTask } from '../../features/tasks/complete-task';
+import { useHousehold } from '../../features/household/household-context';
+import { useAside } from '../../shared/aside/aside-context';
 
 export const Route = createFileRoute('/_postAuth/today')({
   beforeLoad: () => ({
@@ -30,6 +29,8 @@ function getReferenceDate(): CalendarDate {
 }
 
 function TodayPageShell({referenceDate, children}: {referenceDate: CalendarDate, children: React.ReactNode}) {
+  const { addTask } = useAside();
+  
   return (
     <main className="p-2 md:p-10">
       <div className="max-w-[1600px] mx-auto">
@@ -38,13 +39,15 @@ function TodayPageShell({referenceDate, children}: {referenceDate: CalendarDate,
             <h1 className="text-3xl md:text-5xl">Today</h1>
             <span className="text-left text-(color:--color-status-warning)">{formatFullReadableDate(referenceDate)}</span>
           </div>
-          <LinkButton
-            to="/tasks"
+          <Button
             className="flex gap-2 items-center rounded font-bold h-min bg-(color:--color-action-primary) px-4 py-2.5 text-(color:--color-background-panel) hover:bg-(color:--color-action-primary-hover) w-full min-[390px]:w-auto shrink-0 justify-center whitespace-nowrap"
+            onClick={ addTask }
           >
-            <Plus />
-            <span>Add task</span>
-          </LinkButton>
+            <span className="inline-flex items-center justify-center gap-2">
+              <Plus size={20} />
+              <span>Add task</span>
+            </span>
+          </Button>
         </div>
         {children}
       </div>
@@ -53,9 +56,16 @@ function TodayPageShell({referenceDate, children}: {referenceDate: CalendarDate,
 }
 
 function TodayComponent() {
-  const tasksQuery = useQuery(incompleteTasksQueryOptions);
-  const taskSelection = useContext(TaskSelectionContext);
+  const { householdId } = useHousehold();
+  const tasksQuery = useQuery(incompleteTasksQueryOptions(householdId));
+  const { asideState, viewTask } = useAside();
   const { referenceDate } = Route.useRouteContext();
+
+  const selectedTaskId =
+    asideState.mode === 'view-task' ||
+    asideState.mode === 'edit-task'
+      ? asideState.taskId
+      : null;
 
   if (tasksQuery.isPending) {
     return <TodayPendingComponent />;
@@ -105,8 +115,8 @@ function TodayComponent() {
             <TodayTaskGroup
               tasks={tasksModel.todayTasks}
               noTasksMessage="Nothing for today"
-              selectedTaskId={taskSelection.selectedTaskId}
-              onSelect={taskSelection.selectTask}
+              selectedTaskId={ selectedTaskId }
+              onSelect={ viewTask }
             />
             <div
               className="
@@ -136,8 +146,8 @@ function TodayComponent() {
             <TodayTaskGroup
               tasks={tasksModel.upcomingTasks}
               noTasksMessage="Nothing upcoming in the next 30 days"
-              selectedTaskId={taskSelection.selectedTaskId}
-              onSelect={taskSelection.selectTask}
+              selectedTaskId={ selectedTaskId }
+              onSelect={ viewTask }
             />
           </>
         ) : (
@@ -232,6 +242,7 @@ function TodayTaskRow({
   isSelected,
   onSelect
 }: TodayTaskRowProps) {
+  const { householdId } = useHousehold();
   const blocking = task.task.taskCompletionState.blocking;
   const isBlocked = blocking.kind === 'blocked';
   const blockedDescription = isBlocked ? blocking.description?.trim() : null;
@@ -245,8 +256,10 @@ function TodayTaskRow({
     }
 
     completion.mutate({
+      householdId: householdId,
       taskId: task.task.referenceTaskId,
-      taskTitle: task.task.title
+      taskTitle: task.task.title,
+      expectedVersion: task.task.version
     });
   }
 
@@ -331,22 +344,26 @@ function TodayTaskRow({
         }
       </button>
       <div className="flex min-w-0 justify-center pr-2 md:p-0">
-        <div
-          role="img"
-          aria-label={`Assigned to ${task.task.assigneeProjection.name}`}
-          title={`Assigned to ${task.task.assigneeProjection.name}`}
-          className="
-            grid size-7 md:size-9 shrink-0 self-center place-items-center
-            rounded-full
-            bg-[#7A4526] text-[#F1F5F2]
-            border border-white/15
-            ring-1 ring-[#C98A63]/70
-            ring-offset-2 ring-offset-[var(--color-background-panel)]
-            text-sm font-semibold tracking-tight
-          "
-        >
-          {task.task.assigneeProjection.name.charAt(0).toUpperCase()}
-        </div>
+        {
+          task.task.assigneeProjection ? (
+            <div
+              role="img"
+              aria-label={`Assigned to ${task.task.assigneeProjection.name}`}
+              title={`Assigned to ${task.task.assigneeProjection.name}`}
+              className="
+                grid size-7 md:size-9 shrink-0 self-center place-items-center
+                rounded-full
+                bg-[#7A4526] text-[#F1F5F2]
+                border border-white/15
+                ring-1 ring-[#C98A63]/70
+                ring-offset-2 ring-offset-[var(--color-background-panel)]
+                text-sm font-semibold tracking-tight
+              "
+            >
+              {task.task.assigneeProjection.name.charAt(0).toUpperCase()}
+            </div>
+          ) : null
+        }
       </div>
       {
         (task.timing.due?.label || task.timing.scheduled?.label) ? (

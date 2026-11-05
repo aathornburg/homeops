@@ -14,6 +14,7 @@ export function mapTaskApiDtoToTaskModel(dto: TaskApiDto): TaskModel {
 
   return {
     taskId: dto.taskId,
+    version: dto.version,
     title: dto.title,
     instructions: dto.instructions,
 
