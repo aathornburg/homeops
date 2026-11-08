@@ -11,7 +11,9 @@ export type AsideContextValue = {
   isAsideOpen: boolean,
   viewTask: (taskId: string) => void,
   editTask: (taskId: string) => void,
+  completeEdit: (taskId: string) => void,
   addTask: () => void,
+  completeAdd: () => void,
   closeTask: (taskId?: string) => void
 }
 

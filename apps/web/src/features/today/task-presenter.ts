@@ -26,6 +26,10 @@ export function prepareTodayPresentation(groupedTasks: TodayTasksModel, referenc
           label: determineLabel(task.scheduledDate, referenceDate, false)
         } : null,
       }
+    })),
+    unscheduledTasks: groupedTasks.unscheduledTasks.map(task => ({
+      task,
+      timing: { due: null, scheduled: null }
     }))
   };
 }

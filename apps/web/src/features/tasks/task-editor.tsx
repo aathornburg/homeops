@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Button } from "@mantine/core";
+import { Button } from "../../shared/ui/button";
 import { RichTextEditor } from "@mantine/tiptap";
 import { useQuery } from "@tanstack/react-query";
 import { useEditor } from "@tiptap/react";
@@ -7,12 +7,10 @@ import StarterKit from "@tiptap/starter-kit";
 import { Loader, X } from "lucide-react";
 import { useState, useRef, useEffect } from "react";
 import { useForm } from "react-hook-form";
-import { ApiError } from "../../shared/types";
 import { useUnsavedChanges } from "../../shared/unsaved-changes/unsaved-changes-context";
 import { useHousehold } from "../household/household-context";
 import { householdMembersQueryOptions } from "../household/household-queries";
 import { projectQueryOptions } from "../projects/project-queries";
-import type { UpdateTaskInput } from "./api/types";
 import { TaskEditorOptionsState } from "./task-editor-options-state";
 import { createTaskFormSchema, type TaskEditorValues, type TaskFormValues } from "./task-form-schema";
 import type { Node as ProseMirrorNode } from "@tiptap/pm/model";
@@ -23,6 +21,7 @@ export type TaskEditorProps = {
   onSubmit: (values: TaskEditorValues) => Promise<void>;
   onCancel: () => void;
   onClose: () => void;
+  errorMessage: string | null;
 };
 
 export function TaskEditor({
@@ -30,9 +29,9 @@ export function TaskEditor({
   initialValues,
   onSubmit,
   onCancel,
-  onClose
+  onClose,
+  errorMessage
 }: TaskEditorProps) {
-  const [saveError, setSaveError] = useState<string | null>(null);
   const [isRetryingOptions, setIsRetryingOptions] = useState(false);
 
   const { householdId } = useHousehold();
@@ -141,9 +140,9 @@ export function TaskEditor({
       noValidate
       onSubmit={
         handleSubmit((values: TaskFormValues) => {
-          onSubmit({
+          return onSubmit({
             ...values,
-            instructions: editor.getJSON()
+            instructions: editor.isEmpty ? null : editor.getJSON()
           });
         })
       }
@@ -155,7 +154,9 @@ export function TaskEditor({
         <div className="absolute inset-0 z-10 flex items-center justify-center backdrop-blur-xs">
           <div role="status" className="flex flex-col items-center gap-2">
             <Loader aria-hidden="true" type="dots" />
-            <span className="text-sm">Saving changes…</span>
+            <span className="text-sm">
+              { mode === 'add' ? 'Creating task…' : 'Saving changes…' }
+            </span>
           </div>
         </div>
       )}
@@ -175,7 +176,7 @@ export function TaskEditor({
 
       <header className="shrink-0 border-b border-(--color-border-default) bg-(--color-selected) px-6 py-5">
         <h2 id="edit-task-heading" className="m-0! font-(family-name:--sans)! text-2xl! leading-snug! font-bold! tracking-[-0.01em] text-(--color-text-primary)">
-          Edit task
+          { mode === 'add' ? 'Add task' : 'Edit task' }
         </h2>
         <p className="mb-0 mt-2 text-sm leading-relaxed">Keep the details clear for whoever takes this on.</p>
       </header>
@@ -330,8 +331,10 @@ export function TaskEditor({
       <footer className="flex shrink-0 flex-wrap items-center justify-end gap-3 border-t border-(--color-border-default) bg-(--color-surface) px-6 py-4">
         <Button type="button" disabled={isSubmitting} variant="secondary" onClick={onCancel} className="min-h-11 text-sm!">Cancel</Button>
         {/* Save stays disabled until the update operation is implemented. */}
-        <Button type="submit" disabled={isSubmitting} className="min-h-11 text-sm!">Save changes</Button>
-        {saveError && <p role="alert">{saveError}</p>}
+        <Button type="submit" disabled={isSubmitting} className="min-h-11 text-sm!">
+          { mode === 'add' ? 'Create task' : 'Save changes' }
+        </Button>
+        {errorMessage && <p role="alert">{errorMessage}</p>}
       </footer>
     </form>
   )

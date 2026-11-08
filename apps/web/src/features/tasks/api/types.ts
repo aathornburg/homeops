@@ -42,3 +42,12 @@ export type UpdateTaskInput = {
   dueDate: string | null;
   instructions: JSONContent | null;
 };
+
+export type CreateTaskInput = {
+  title: string;
+  assigneeId: string | null;
+  projectId: string | null;
+  scheduledDate: string | null;
+  dueDate: string | null;
+  instructions: JSONContent | null;
+};

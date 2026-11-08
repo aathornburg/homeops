@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { incompleteTasksQueryOptions } from "./task-queries";
 import { ClipboardList, UserRound, X } from "lucide-react";
@@ -8,20 +8,11 @@ import { useCompleteTask, useIsCompletingTask } from "./complete-task";
 import { Loader } from "@mantine/core";
 import { renderToReactElement } from '@tiptap/static-renderer/pm/react';
 import StarterKit from '@tiptap/starter-kit';
-import { RichTextEditor } from '@mantine/tiptap';
-import { useEditor } from '@tiptap/react';
 import type { TaskModel } from "./types";
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { createTaskFormSchema, type TaskEditorValues } from "./task-form-schema";
-import type { TaskApiDto, UpdateTaskInput } from "./api/types";
+import { type TaskEditorValues } from "./task-form-schema";
+import type { UpdateTaskInput } from "./api/types";
 import { useHousehold } from "../household/household-context";
-import { householdMembersQueryOptions } from "../household/household-queries";
-import { projectQueryOptions } from "../projects/project-queries";
-import { TaskEditorOptionsState } from "./task-editor-options-state";
 import { useUpdateTask } from "./update-task";
-import { useUnsavedChanges } from "../../shared/unsaved-changes/unsaved-changes-context";
-import type { Node as ProseMirrorNode } from "@tiptap/pm/model";
 import { ApiError } from "../../shared/types";
 import { useAside } from "../../shared/aside/aside-context";
 import { TaskEditor } from "./task-editor";
@@ -50,10 +41,8 @@ function SelectedTaskDetails({
   
   // Hooks
   const { householdId } = useHousehold();
-  const { requestLeave } = useUnsavedChanges();
   const tasksQuery = useQuery(incompleteTasksQueryOptions(householdId));
   const completion = useCompleteTask();
-  const update = useUpdateTask();
   const { closeTask } = useAside();
   const selectedTask = tasksQuery.data?.find((task) => task.taskId === selectedTaskId) ?? null;
   const isCompleting = useIsCompletingTask(selectedTask?.taskId || null);
@@ -61,6 +50,8 @@ function SelectedTaskDetails({
   const canComplete = !!selectedTask?.capabilities.canComplete;
   const completable = !isCompleting && canComplete && !isBlocked;
   const [editSession, setEditSession] = useState<TaskEditSession | null>(null);
+
+  const { asideState, editTask } = useAside();
   
   if (selectedTaskId === null) return null;
 
@@ -84,10 +75,12 @@ function SelectedTaskDetails({
       householdId,
       originalTask: structuredClone(selectedTask),
     });
+
+    editTask(selectedTask.taskId);
   }
 
   return (
-    editSession !== null
+    asideState.mode === 'edit-task' && editSession !== null
     ? <EditTaskDetailsComponent
         selectedTask={ editSession.originalTask }
       />
@@ -249,9 +242,10 @@ function ViewTaskDetailsComponent({
 
 function EditTaskDetailsComponent({ selectedTask }: { selectedTask: TaskModel }) {
   const [saveError, setSaveError] = useState<string | null>(null);
-  const [editSession, setEditSession] = useState<TaskEditSession | null>(null);
+  const { householdId } = useHousehold();
+  // const [editSession, setEditSession] = useState<TaskEditSession | null>(null);
   const update = useUpdateTask();
-  const { viewTask, closeTask } = useAside();
+  const { viewTask, closeTask, completeEdit } = useAside();
   const initialValues = {
     title: selectedTask?.title ?? '',
     assigneeId: selectedTask?.assignee?.householdMemberId ?? '',
@@ -263,12 +257,6 @@ function EditTaskDetailsComponent({ selectedTask }: { selectedTask: TaskModel })
 
   async function onSubmit(values: TaskEditorValues) {
     if (!selectedTask) return;
-
-    const currentEditSession = editSession;
-    if (!currentEditSession) {
-      throw new Error("No active task edit session");
-    }
-
     setSaveError(null);
 
     const input: UpdateTaskInput = {
@@ -280,16 +268,17 @@ function EditTaskDetailsComponent({ selectedTask }: { selectedTask: TaskModel })
       scheduledDate:
         values.scheduledDate === '' ? null : values.scheduledDate,
       dueDate: values.dueDate === '' ? null : values.dueDate,
-      instructions: values.instructions?.isEmpty ? values.instructions.getJSON() : null,
+      instructions: values.instructions,
     };
 
     try {
       await update.mutateAsync({
-        householdId: currentEditSession.householdId,
+        householdId: householdId,
         input,
-        originalTask: currentEditSession.originalTask
+        originalTask: selectedTask
       });
-      setEditSession(null);
+
+      completeEdit(selectedTask.taskId);
     } catch (error) {
       if (error instanceof ApiError && error.status === 409) {
         setSaveError("This task changed while you were editing. Your changes haven't been saved. Copy anything you want to keep, then refresh to load the latest version.");
@@ -304,8 +293,9 @@ function EditTaskDetailsComponent({ selectedTask }: { selectedTask: TaskModel })
       mode="edit"
       initialValues={initialValues}
       onCancel={ () => viewTask(selectedTask.taskId) }
-      onClose={closeTask}
+      onClose={ () => closeTask() }
       onSubmit={onSubmit}
+      errorMessage={saveError}
     />
         // <form
         //   noValidate

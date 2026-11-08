@@ -54,7 +54,7 @@ export function useUpdateTask() {
             onUndo={ () => handleUndo(variables, notificationId, version) }
           />
         ),
-        autoClose: false,
+        autoClose: true,
         color: 'var(--color-status-success)',
         icon: (
           <Check

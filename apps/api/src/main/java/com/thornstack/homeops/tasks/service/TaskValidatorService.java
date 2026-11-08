@@ -3,6 +3,8 @@ package com.thornstack.homeops.tasks.service;
 import com.thornstack.homeops.households.persistence.HouseholdMemberRepository;
 import com.thornstack.homeops.households.persistence.HouseholdRepository;
 import com.thornstack.homeops.projects.persistence.ProjectRepository;
+import com.thornstack.homeops.tasks.persistence.TaskEntity;
+import com.thornstack.homeops.tasks.persistence.TaskRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -16,15 +18,31 @@ public class TaskValidatorService {
     private HouseholdMemberRepository memberRepository;
     private ProjectRepository projectRepository;
     private HouseholdRepository householdRepository;
+    private TaskRepository taskRepository;
 
     public TaskValidatorService(
             HouseholdMemberRepository memberRepository,
             ProjectRepository projectRepository,
-            HouseholdRepository householdRepository
+            HouseholdRepository householdRepository,
+            TaskRepository taskRepository
     ) {
         this.memberRepository = memberRepository;
         this.projectRepository = projectRepository;
         this.householdRepository = householdRepository;
+        this.taskRepository = taskRepository;
+    }
+
+    public TaskEntity validateTask(UUID householdId, UUID taskId) {
+        if (householdId == null || taskId == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Household and Task IDs are required");
+        }
+
+        return taskRepository
+                .findByTaskIdAndHouseholdId(taskId, householdId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Task not found"
+                ));
     }
 
     public void validateHousehold(UUID householdId) {

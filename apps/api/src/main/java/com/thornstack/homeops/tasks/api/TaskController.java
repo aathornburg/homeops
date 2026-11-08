@@ -68,4 +68,12 @@ public class TaskController {
     ) {
         return taskService.undoCompleteTask(householdId, taskId, request);
     }
+
+    @DeleteMapping("/{taskId}")
+    public void deleteTask(
+            @PathVariable UUID householdId,
+            @PathVariable UUID taskId
+    ) {
+        taskService.deleteTask(householdId, taskId);
+    }
 }

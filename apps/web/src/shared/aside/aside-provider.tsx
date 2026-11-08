@@ -41,12 +41,31 @@ export function AsideProvider({
     });
   }
 
+  function completeEdit(taskId: string) {
+    if (
+      asideState.mode !== 'edit-task' ||
+      asideState.taskId !== taskId
+    ) {
+      return;
+    }
+
+    setAsideState({ mode: 'view-task', taskId });
+  }
+
   function addTask() {
     requestLeave(() =>
       setAsideState({
         mode: 'add-task',
       })
     );
+  }
+
+  function completeAdd() {
+    if (asideState.mode !== 'add-task') {
+      return;
+    }
+
+    setAsideState({ mode: 'closed' });
   }
 
   function closeTask(taskId?: string) {
@@ -76,7 +95,9 @@ export function AsideProvider({
         isAsideOpen: asideState.mode !== 'closed',
         viewTask,
         editTask,
+        completeEdit,
         addTask,
+        completeAdd,
         closeTask
       }}
       >

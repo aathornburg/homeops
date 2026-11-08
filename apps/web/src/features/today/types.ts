@@ -3,6 +3,7 @@ import type { CalendarDate, RouteDestination } from "../../shared/types";
 export type TodayTasksModel = {
   todayTasks: TodayTaskProjection[],
   upcomingTasks: TodayTaskProjection[],
+  unscheduledTasks: TodayTaskProjection[]
 }
 
 export type TodayTaskProjection = {
@@ -38,7 +39,8 @@ export type AssigneeProjection = {
 export type TodayPresentationModel = {
   date: CalendarDate,
   todayTasks: TodayTaskPresentationModel[],
-  upcomingTasks: TodayTaskPresentationModel[]
+  upcomingTasks: TodayTaskPresentationModel[],
+  unscheduledTasks: TodayTaskPresentationModel[]
 }
 
 export type TodayTaskPresentationModel = {

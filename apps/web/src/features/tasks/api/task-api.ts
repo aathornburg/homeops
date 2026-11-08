@@ -1,5 +1,5 @@
 import { ApiError } from "../../../shared/types";
-import type { TaskApiDto, UpdateTaskInput } from "./types";
+import type { CreateTaskInput, TaskApiDto, UpdateTaskInput } from "./types";
 
 export async function fetchIncompleteTasks(householdId: string): Promise<TaskApiDto[]> {
   // Example: the HTTP portion inside your async function.
@@ -13,6 +13,26 @@ export async function fetchIncompleteTasks(householdId: string): Promise<TaskApi
 
   const tasks: TaskApiDto[] = await response.json();
   return tasks;
+}
+
+export async function createTask(
+  householdId: string,
+  input: CreateTaskInput,
+): Promise<TaskApiDto> {
+  const response = await fetch(
+    `/api/households/${householdId}/tasks`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(input),
+    },
+  );
+
+  if (!response.ok) {
+    throw new ApiError(`Could not save task.`, response.status);
+  }
+
+  return response.json();
 }
 
 export async function updateTask(
@@ -82,4 +102,18 @@ export async function undoCompleteTask(
   }
 
   return response.json();
+}
+
+export async function deleteTask(householdId: string, taskId: string) {
+  const response = await fetch(
+    `/api/households/${householdId}/tasks/${taskId}`,
+    {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json' }
+    },
+  );
+
+  if (!response.ok) {
+    throw new Error(`Could not delete task (${response.status}).`);
+  }
 }

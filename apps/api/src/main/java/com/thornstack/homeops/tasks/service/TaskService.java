@@ -96,12 +96,7 @@ public class TaskService {
             UUID taskId,
             CompleteTaskRequest completeTaskRequest
     ) {
-        TaskEntity task = taskRepository
-                .findByTaskIdAndHouseholdId(taskId, householdId)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Task not found"
-                ));
+        TaskEntity task = taskValidator.validateTask(householdId, taskId);
 
         if ((task.getVersion() != completeTaskRequest.expectedVersion())) {
             throw new ResponseStatusException(
@@ -162,12 +157,7 @@ public class TaskService {
 
     @Transactional
     public TaskResponse undoCompleteTask(UUID householdId, UUID taskId, UndoCompleteTaskRequest undoCompleteTaskRequest) {
-        TaskEntity task = taskRepository
-                .findByTaskIdAndHouseholdId(taskId, householdId)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Task not found"
-                ));
+        TaskEntity task = taskValidator.validateTask(householdId, taskId);
 
         if (task.getVersion() != undoCompleteTaskRequest.expectedVersion()) {
             throw new ResponseStatusException(
@@ -186,6 +176,13 @@ public class TaskService {
         task.undoComplete();
         taskRepository.flush();
         return toResponse(task, householdId);
+    }
+
+    public void deleteTask(UUID householdId, UUID taskId) {
+        taskValidator.validateHousehold(householdId);
+        TaskEntity task = taskValidator.validateTask(householdId, taskId);
+
+        taskRepository.delete(task);
     }
 
     private TaskResponse toResponse(TaskEntity task, UUID householdId) {

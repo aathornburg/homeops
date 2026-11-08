@@ -4,7 +4,7 @@ import { groupTasks } from '../../features/today/task-grouper';
 import { formatFullReadableDate, parseCalendarDate } from '../../shared/calendar-date';
 import dayjs from 'dayjs';
 import { prepareTodayPresentation } from '../../features/today/task-presenter';
-import { CalendarClock, Check, CircleAlert, Lock, Plus, Sparkle, Sun } from 'lucide-react';
+import { CalendarClock, Check, ChevronRight, CircleAlert, Lock, Plus, Sparkle, Sun } from 'lucide-react';
 import { Checkbox, Loader } from '@mantine/core';
 import type { CalendarDate } from '../../shared/types';
 import { Button } from '../../shared/ui/button';
@@ -43,7 +43,7 @@ function TodayPageShell({referenceDate, children}: {referenceDate: CalendarDate,
             className="flex gap-2 items-center rounded font-bold h-min bg-(color:--color-action-primary) px-4 py-2.5 text-(color:--color-background-panel) hover:bg-(color:--color-action-primary-hover) w-full min-[390px]:w-auto shrink-0 justify-center whitespace-nowrap"
             onClick={ addTask }
           >
-            <span className="inline-flex items-center justify-center gap-2">
+            <span className="flex items-center justify-center gap-2">
               <Plus size={20} />
               <span>Add task</span>
             </span>
@@ -187,6 +187,30 @@ function TodayComponent() {
           </div>
         )
       }
+      <details open className="group mt-8 border-t border-(--color-border-default)">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 py-4 text-(--color-text-muted) rounded select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-focus-ring) [&::-webkit-details-marker]:hidden">
+          <ChevronRight
+            aria-hidden="true"
+            className="size-4 shrink-0 transition-transform group-open:rotate-90 motion-reduce:transition-none"
+          />
+          <h2 className="m-0! font-(family-name:--sans)! text-base! font-semibold! text-inherit!">Unscheduled</h2>
+          {
+            tasksModel.unscheduledTasks.length
+              ? (
+              <span className="rounded-full bg-(color:--color-surface-raised) px-2 py-0.5 text-xs font-medium tabular-nums text-(color:--color-text-muted)">
+                { tasksModel.unscheduledTasks.length }
+              </span>
+              )
+              : null
+          }
+        </summary>
+        <TodayTaskGroup
+          tasks={tasksModel.unscheduledTasks}
+          noTasksMessage="No unscheduled tasks"
+          selectedTaskId={ selectedTaskId }
+          onSelect={ viewTask }
+        />
+      </details>
     </TodayPageShell>
   )
 }
@@ -393,7 +417,7 @@ function TodayTaskRow({
         ) : null
       }
       {
-        completion.isError || !canComplete  ? (
+        completion.isError || !canComplete ? (
           <div
             className="
               md:col-start-2 col-start-1 col-end-[-1]

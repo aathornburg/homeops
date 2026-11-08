@@ -12,10 +12,13 @@ export function groupTasks(tasks: TodayTaskProjection[], referenceDate: Calendar
   const upcomingTasks = deduplicatedTasks.filter(task =>
     !todayTasks.includes(task)
     && (showOnUpcomingPanel(task.dueDate, referenceDate, upcomingHorizon) || showOnUpcomingPanel(task.scheduledDate, referenceDate, upcomingHorizon)));
+  const unscheduledTasks = deduplicatedTasks.filter(task =>
+    !task.dueDate && !task.scheduledDate);
 
   return {
     todayTasks: sortTodayTasks(todayTasks, referenceDate),
-    upcomingTasks: sortUpcomingTasks(upcomingTasks)
+    upcomingTasks: sortUpcomingTasks(upcomingTasks),
+    unscheduledTasks: sortUnscheduledTasks(unscheduledTasks)
   };
 }
 
@@ -43,6 +46,13 @@ function sortTodayTasks(todayTasks: TodayTaskProjection[], referenceDate: Calend
 function sortUpcomingTasks(upcomingTasks: TodayTaskProjection[]): TodayTaskProjection[] {
   return upcomingTasks.sort((a, b) =>
     compareCalendarDates(getUpcomingSortDate(a), getUpcomingSortDate(b)) ||
+    compareTitles(a, b) ||
+    compareIds(a, b)
+  );
+}
+
+function sortUnscheduledTasks(unscheduledTasks: TodayTaskProjection[]): TodayTaskProjection[] {
+  return unscheduledTasks.sort((a, b) =>
     compareTitles(a, b) ||
     compareIds(a, b)
   );
