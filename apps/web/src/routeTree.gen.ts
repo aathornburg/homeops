@@ -13,12 +13,14 @@ import { Route as PostAuthRouteRouteImport } from './routes/_postAuth/route'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as PostAuthTodayRouteImport } from './routes/_postAuth/today'
 import { Route as PostAuthTasksRouteImport } from './routes/_postAuth/tasks'
+import { Route as PostAuthProjectsRouteImport } from './routes/_postAuth/projects'
 import { Route as PostAuthNotesRouteImport } from './routes/_postAuth/notes'
 import { Route as PostAuthHouseholdRouteImport } from './routes/_postAuth/household'
 import { Route as PostAuthCalendarRouteImport } from './routes/_postAuth/calendar'
 import { Route as preAuthWhyRouteImport } from './routes/(pre-auth)/why'
 import { Route as preAuthResourcesRouteImport } from './routes/(pre-auth)/resources'
 import { Route as preAuthPricingRouteImport } from './routes/(pre-auth)/pricing'
+import { Route as PostAuthProjectsNewRouteImport } from './routes/_postAuth/projects_.new'
 
 const PostAuthRouteRoute = PostAuthRouteRouteImport.update({
   id: '/_postAuth',
@@ -37,6 +39,11 @@ const PostAuthTodayRoute = PostAuthTodayRouteImport.update({
 const PostAuthTasksRoute = PostAuthTasksRouteImport.update({
   id: '/tasks',
   path: '/tasks',
+  getParentRoute: () => PostAuthRouteRoute,
+} as any)
+const PostAuthProjectsRoute = PostAuthProjectsRouteImport.update({
+  id: '/projects',
+  path: '/projects',
   getParentRoute: () => PostAuthRouteRoute,
 } as any)
 const PostAuthNotesRoute = PostAuthNotesRouteImport.update({
@@ -69,6 +76,11 @@ const preAuthPricingRoute = preAuthPricingRouteImport.update({
   path: '/pricing',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PostAuthProjectsNewRoute = PostAuthProjectsNewRouteImport.update({
+  id: '/projects_/new',
+  path: '/projects/new',
+  getParentRoute: () => PostAuthRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -78,8 +90,10 @@ export interface FileRoutesByFullPath {
   '/calendar': typeof PostAuthCalendarRoute
   '/household': typeof PostAuthHouseholdRoute
   '/notes': typeof PostAuthNotesRoute
+  '/projects': typeof PostAuthProjectsRoute
   '/tasks': typeof PostAuthTasksRoute
   '/today': typeof PostAuthTodayRoute
+  '/projects/new': typeof PostAuthProjectsNewRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -89,8 +103,10 @@ export interface FileRoutesByTo {
   '/calendar': typeof PostAuthCalendarRoute
   '/household': typeof PostAuthHouseholdRoute
   '/notes': typeof PostAuthNotesRoute
+  '/projects': typeof PostAuthProjectsRoute
   '/tasks': typeof PostAuthTasksRoute
   '/today': typeof PostAuthTodayRoute
+  '/projects/new': typeof PostAuthProjectsNewRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -102,8 +118,10 @@ export interface FileRoutesById {
   '/_postAuth/calendar': typeof PostAuthCalendarRoute
   '/_postAuth/household': typeof PostAuthHouseholdRoute
   '/_postAuth/notes': typeof PostAuthNotesRoute
+  '/_postAuth/projects': typeof PostAuthProjectsRoute
   '/_postAuth/tasks': typeof PostAuthTasksRoute
   '/_postAuth/today': typeof PostAuthTodayRoute
+  '/_postAuth/projects_/new': typeof PostAuthProjectsNewRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -115,8 +133,10 @@ export interface FileRouteTypes {
     | '/calendar'
     | '/household'
     | '/notes'
+    | '/projects'
     | '/tasks'
     | '/today'
+    | '/projects/new'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -126,8 +146,10 @@ export interface FileRouteTypes {
     | '/calendar'
     | '/household'
     | '/notes'
+    | '/projects'
     | '/tasks'
     | '/today'
+    | '/projects/new'
   id:
     | '__root__'
     | '/'
@@ -138,8 +160,10 @@ export interface FileRouteTypes {
     | '/_postAuth/calendar'
     | '/_postAuth/household'
     | '/_postAuth/notes'
+    | '/_postAuth/projects'
     | '/_postAuth/tasks'
     | '/_postAuth/today'
+    | '/_postAuth/projects_/new'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -178,6 +202,13 @@ declare module '@tanstack/react-router' {
       path: '/tasks'
       fullPath: '/tasks'
       preLoaderRoute: typeof PostAuthTasksRouteImport
+      parentRoute: typeof PostAuthRouteRoute
+    }
+    '/_postAuth/projects': {
+      id: '/_postAuth/projects'
+      path: '/projects'
+      fullPath: '/projects'
+      preLoaderRoute: typeof PostAuthProjectsRouteImport
       parentRoute: typeof PostAuthRouteRoute
     }
     '/_postAuth/notes': {
@@ -222,6 +253,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof preAuthPricingRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_postAuth/projects_/new': {
+      id: '/_postAuth/projects_/new'
+      path: '/projects/new'
+      fullPath: '/projects/new'
+      preLoaderRoute: typeof PostAuthProjectsNewRouteImport
+      parentRoute: typeof PostAuthRouteRoute
+    }
   }
 }
 
@@ -229,16 +267,20 @@ interface PostAuthRouteRouteChildren {
   PostAuthCalendarRoute: typeof PostAuthCalendarRoute
   PostAuthHouseholdRoute: typeof PostAuthHouseholdRoute
   PostAuthNotesRoute: typeof PostAuthNotesRoute
+  PostAuthProjectsRoute: typeof PostAuthProjectsRoute
   PostAuthTasksRoute: typeof PostAuthTasksRoute
   PostAuthTodayRoute: typeof PostAuthTodayRoute
+  PostAuthProjectsNewRoute: typeof PostAuthProjectsNewRoute
 }
 
 const PostAuthRouteRouteChildren: PostAuthRouteRouteChildren = {
   PostAuthCalendarRoute: PostAuthCalendarRoute,
   PostAuthHouseholdRoute: PostAuthHouseholdRoute,
   PostAuthNotesRoute: PostAuthNotesRoute,
+  PostAuthProjectsRoute: PostAuthProjectsRoute,
   PostAuthTasksRoute: PostAuthTasksRoute,
   PostAuthTodayRoute: PostAuthTodayRoute,
+  PostAuthProjectsNewRoute: PostAuthProjectsNewRoute,
 }
 
 const PostAuthRouteRouteWithChildren = PostAuthRouteRoute._addFileChildren(

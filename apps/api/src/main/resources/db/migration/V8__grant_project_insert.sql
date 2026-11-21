@@ -1,0 +1,1 @@
+GRANT INSERT ON homeops.project TO homeops_app;

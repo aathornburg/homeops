@@ -1,9 +1,6 @@
 package com.thornstack.homeops.projects.persistence;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 
 import java.util.UUID;
 
@@ -12,6 +9,7 @@ import java.util.UUID;
 public class ProjectEntity {
 
     @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
     @Column(name = "project_id")
     private UUID projectId;
 
@@ -22,6 +20,11 @@ public class ProjectEntity {
     private String title;
 
     protected ProjectEntity() {
+    }
+
+    public ProjectEntity(UUID householdId, String title) {
+        this.householdId = householdId;
+        this.title = title;
     }
 
     public UUID getProjectId() {

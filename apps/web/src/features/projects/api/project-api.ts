@@ -1,4 +1,5 @@
-import type { ProjectApiDto } from './types';
+import { ApiError } from '../../../shared/types';
+import type { CreateProjectInput, ProjectApiDto } from './types';
 
 export async function fetchProjects(householdId: string): Promise<ProjectApiDto[]> {
   const response = await fetch(
@@ -11,4 +12,24 @@ export async function fetchProjects(householdId: string): Promise<ProjectApiDto[
 
   const projects: ProjectApiDto[] = await response.json();
   return projects;
+}
+
+export async function createProject(
+  householdId: string,
+  input: CreateProjectInput
+): Promise<ProjectApiDto> {
+  const response = await fetch(
+    `/api/households/${householdId}/projects`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(input)
+    }
+  );
+
+  if (!response.ok) {
+    throw new ApiError(`Could not create project.`, response.status);
+  }
+
+  return response.json();
 }

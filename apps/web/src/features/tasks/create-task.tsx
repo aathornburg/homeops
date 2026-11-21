@@ -1,10 +1,10 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { CreateTaskInput } from "./api/types";
 import { notifications } from "@mantine/notifications";
-import { TodayCompletedNoticeComponent } from "../today/today-completed-notice";
 import { createTask, deleteTask } from "./api/task-api";
 import { Check } from "lucide-react";
 import { incompleteTasksQueryOptions } from "./task-queries";
+import { UndoNoticeComponent } from "../../shared/ui/undo-notice";
 
 type CreateTaskVariables = {
   householdId: string;
@@ -25,19 +25,22 @@ export function useCreateTask() {
   }
 
   return useMutation({
-    mutationKey: ['tasks', 'update'],
-    mutationFn: (updateTaskVariables: CreateTaskVariables) =>
-      createTask(updateTaskVariables.householdId, updateTaskVariables.input),
+    mutationKey: ['tasks', 'create'],
+    mutationFn: (createTaskVariables: CreateTaskVariables) =>
+      createTask(createTaskVariables.householdId, createTaskVariables.input),
     onSuccess: (result, variables) => {
       const notificationId = crypto.randomUUID();
       
       notifications.show({
         id: notificationId,
         message: (
-          <TodayCompletedNoticeComponent
+          <UndoNoticeComponent
             taskTitle={ result.title }
             description="Task created"
             onUndo={ () => handleUndo(variables.householdId, result.taskId, notificationId) }
+            errorMessages={new Map([
+              [409, "This task has changed, so this action can no longer be undone"],
+            ])}
           />
         ),
         autoClose: false,

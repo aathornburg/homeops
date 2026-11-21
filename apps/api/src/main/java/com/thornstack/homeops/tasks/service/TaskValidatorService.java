@@ -45,16 +45,6 @@ public class TaskValidatorService {
                 ));
     }
 
-    public void validateHousehold(UUID householdId) {
-        if (householdId == null) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Household ID is required");
-        }
-
-        householdRepository
-                .findById(householdId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Household ID not found"));
-    }
-
     public void validateAssignee(UUID assigneeId, UUID householdId) {
         if (assigneeId != null) {
             memberRepository

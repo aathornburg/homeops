@@ -2,9 +2,9 @@ import { useIsMutating, useMutation, useQueryClient } from "@tanstack/react-quer
 import { completeTask, undoCompleteTask } from "./api/task-api";
 import { incompleteTasksQueryOptions } from "./task-queries";
 import { notifications } from "@mantine/notifications";
-import { TodayCompletedNoticeComponent } from "../today/today-completed-notice";
 import { Check } from "lucide-react";
 import { useAside } from "../../shared/aside/aside-context";
+import { UndoNoticeComponent } from "../../shared/ui/undo-notice";
 
 type CompleteTaskInput = {
   householdId: string;
@@ -42,10 +42,13 @@ export function useCompleteTask() {
       notifications.show({
         id: notificationId,
         message: (
-          <TodayCompletedNoticeComponent
+          <UndoNoticeComponent
             taskTitle={ taskTitle }
             description="Task completed"
             onUndo={ () => handleUndo(householdId, taskId, result.version, notificationId) }
+            errorMessages={new Map([
+              [409, "This task has changed, so this action can no longer be undone"],
+            ])}
           />
         ),
         autoClose: false,

@@ -1,6 +1,7 @@
 package com.thornstack.homeops.tasks.service;
 
 import com.thornstack.homeops.households.persistence.HouseholdMemberRepository;
+import com.thornstack.homeops.households.service.HouseholdValidatorService;
 import com.thornstack.homeops.projects.persistence.ProjectRepository;
 import com.thornstack.homeops.tasks.api.*;
 import com.thornstack.homeops.tasks.persistence.TaskEntity;
@@ -24,19 +25,22 @@ public class TaskService {
     private final ProjectRepository projectRepository;
     private final ObjectMapper objectMapper;
     private final TaskValidatorService taskValidator;
+    private final HouseholdValidatorService householdValidator;
 
     public TaskService(
             TaskRepository taskRepository,
             HouseholdMemberRepository memberRepository,
             ProjectRepository projectRepository,
             ObjectMapper objectMapper,
-            TaskValidatorService taskValidator
+            TaskValidatorService taskValidator,
+            HouseholdValidatorService householdValidator
     ) {
         this.taskRepository = taskRepository;
         this.memberRepository = memberRepository;
         this.projectRepository = projectRepository;
         this.objectMapper = objectMapper;
         this.taskValidator = taskValidator;
+        this.householdValidator = householdValidator;
     }
 
     @Transactional(readOnly = true)
@@ -71,7 +75,7 @@ public class TaskService {
             UUID householdId,
             CreateTaskRequest request
     ) {
-        taskValidator.validateHousehold(householdId);
+        householdValidator.validateHousehold(householdId);
         taskValidator.validateAssignee(request.assigneeId(), householdId);
         taskValidator.validateProject(request.projectId(), householdId);
         taskValidator.validateInstructions(request.instructions());
@@ -179,7 +183,7 @@ public class TaskService {
     }
 
     public void deleteTask(UUID householdId, UUID taskId) {
-        taskValidator.validateHousehold(householdId);
+        householdValidator.validateHousehold(householdId);
         TaskEntity task = taskValidator.validateTask(householdId, taskId);
 
         taskRepository.delete(task);

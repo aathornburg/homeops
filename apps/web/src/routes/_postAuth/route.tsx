@@ -1,4 +1,4 @@
-import { CalendarDays, House, SquareCheck, Sun, UserRoundPlus } from "lucide-react";
+import { CalendarDays, Folder, House, SquareCheck, Sun, UserRoundPlus } from "lucide-react";
 import { AppShell, Burger, Combobox, Divider, Group, InputBase, NavLink, Stack, Text, ThemeIcon, useCombobox } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import { createFileRoute, Link, Outlet } from "@tanstack/react-router";
@@ -228,6 +228,7 @@ function PostAuthShell() {
               <NavLink label="Tasks" component={Link} to="/tasks" onClick={close} leftSection={ <SquareCheck /> } classNames={{ label: "text-base!" }} className="text-(--color-text-secondary)! aria-[current=page]:bg-(--color-selected)! aria-[current=page]:[&_svg]:text-(--color-status-warning)! hover:bg-(--color-surface-hover)!" />
               <NavLink label="Calendar" component={Link} to="/calendar" onClick={close} leftSection={ <CalendarDays /> } classNames={{ label: "text-base!" }} className="text-(--color-text-secondary)! aria-[current=page]:bg-(--color-selected)! aria-[current=page]:[&_svg]:text-(--color-status-warning)! hover:bg-(--color-surface-hover)!" />
               <NavLink label="Household" component={Link} to="/household" onClick={close} leftSection={ <House /> } classNames={{ label: "text-base!" }} className="text-(--color-text-secondary)! aria-[current=page]:bg-(--color-selected)! aria-[current=page]:[&_svg]:text-(--color-status-warning)! hover:bg-(--color-surface-hover)!" />
+              <NavLink label="Projects" component={Link} to="/projects" onClick={close} leftSection={ <Folder /> } classNames={{ label: "text-base!" }} className="text-(--color-text-secondary)! aria-[current=page]:bg-(--color-selected)! aria-[current=page]:[&_svg]:text-(--color-status-warning)! hover:bg-(--color-surface-hover)!" />
             </div>
           </div>
           <Link
