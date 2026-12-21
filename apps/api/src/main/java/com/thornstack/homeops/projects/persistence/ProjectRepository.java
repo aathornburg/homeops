@@ -1,6 +1,5 @@
 package com.thornstack.homeops.projects.persistence;
 
-import com.thornstack.homeops.households.persistence.HouseholdMemberEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
@@ -10,9 +9,9 @@ import java.util.UUID;
 public interface ProjectRepository
         extends JpaRepository<ProjectEntity, UUID> {
 
-    Optional<ProjectEntity> findByProjectIdAndHouseholdId(
-            UUID projectId,
-            UUID householdId
+    Optional<ProjectEntity> findByHouseholdIdAndProjectId(
+            UUID householdId,
+            UUID projectId
     );
 
     List<ProjectEntity> findByHouseholdId(UUID householdId);

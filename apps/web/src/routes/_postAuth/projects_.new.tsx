@@ -7,6 +7,9 @@ import { createProjectFormSchema, type ProjectFormValues } from '../../features/
 import { Button } from '../../shared/ui/button';
 import { LinkButton } from '../../shared/ui/linkButton';
 import { ProjectTaskChecklist } from '../../features/projects/project-task-checklist';
+import { useState } from 'react';
+import type { CreateProjectInput } from '../../features/projects/api/types';
+import { useCreateProject } from '../../features/projects/create-project';
 
 export const Route = createFileRoute('/_postAuth/projects_/new')({
   component: NewProjectRoute,
@@ -20,11 +23,33 @@ function NewProjectRoute() {
   return <NewProjectForm key={householdId} />;
 }
 
-function onSubmit(values: ProjectFormValues) {
-  console.log(values.title);
-}
-
 function NewProjectForm() {
+  const [saveError, setSaveError] = useState<string | null>(null);
+
+  const navigate = Route.useNavigate();
+  const create = useCreateProject();
+  const { householdId } = useHousehold();
+
+  async function onSubmit(values: ProjectFormValues) {
+    setSaveError(null);
+
+    const input: CreateProjectInput = {
+      title: values.title,
+      selectedTaskIds: values.taskPlan.selectedTaskIds,
+      dependencies: Object.fromEntries(values.taskPlan.dependencies)
+    };
+
+    try {
+      await create.mutateAsync({
+        householdId,
+        input
+      });
+
+      await navigate({ to: '/projects' });
+    } catch (error) {
+      setSaveError('There was an error saving the project. Please try again');
+    }
+  }
   const {
     control,
     register,
@@ -88,6 +113,12 @@ function NewProjectForm() {
               <p id="project-name-error" role="alert" className="mt-1 text-sm text-(--color-status-danger)">{errors.title.message}</p>
             )}
           </div>
+
+          {saveError && (
+            <p role="alert" className="mt-4 text-sm text-(--color-status-danger)">
+              {saveError}
+            </p>
+          )}
 
           <Controller
             name="taskPlan"

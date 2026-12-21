@@ -1,6 +1,7 @@
 package com.thornstack.homeops.projects.api;
 
 import com.thornstack.homeops.projects.service.ProjectService;
+import com.thornstack.homeops.tasks.api.TaskResponse;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 
@@ -30,5 +31,13 @@ public class ProjectController {
             @Valid @RequestBody CreateProjectRequest createProjectRequest
     ) {
         return projectService.createProject(householdId, createProjectRequest);
+    }
+
+    @GetMapping("/{projectId}")
+    public ProjectResponse getProject(
+            @PathVariable UUID householdId,
+            @PathVariable UUID projectId
+    ) {
+        return projectService.getProject(householdId, projectId);
     }
 }

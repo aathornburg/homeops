@@ -181,4 +181,8 @@ public class TaskEntity {
         this.status = TaskStatus.OPEN;
         this.completedAt = null;
     }
+
+    public void assignToProject(UUID projectId) {
+        this.projectId = projectId;
+    }
 }

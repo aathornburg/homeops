@@ -21,9 +21,10 @@ public class TaskController {
     public List<TaskResponse> getTasks(
             @PathVariable UUID householdId,
             @RequestParam(required = false) TaskStatus status,
-            @RequestParam(required = false) Boolean archived
+            @RequestParam(required = false) Boolean archived,
+            @RequestParam(required = false) UUID projectId
     ) {
-        return taskService.getTasks(householdId, status, archived);
+        return taskService.getTasks(householdId, status, archived, projectId);
     }
 
     @PostMapping()

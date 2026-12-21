@@ -273,7 +273,7 @@ function EditTaskDetailsComponent({ selectedTask }: { selectedTask: TaskModel })
 
     try {
       await update.mutateAsync({
-        householdId: householdId,
+        householdId,
         input,
         originalTask: selectedTask
       });

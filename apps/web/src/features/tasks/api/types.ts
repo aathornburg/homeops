@@ -30,6 +30,14 @@ export type TaskApiDto = {
     projectId: string
     title: string
   } | null
+
+  prerequisites: TaskPrerequisiteApiDto[]
+}
+
+export type TaskPrerequisiteApiDto = {
+  taskId: string
+  name: string
+  isCompleted: boolean
 }
 
 export type UpdateTaskInput = {

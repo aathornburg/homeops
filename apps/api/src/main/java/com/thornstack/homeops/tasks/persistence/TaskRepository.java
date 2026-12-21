@@ -22,8 +22,21 @@ public interface TaskRepository extends JpaRepository<TaskEntity, UUID> {
     );
 
     @Query("""
-    select t
+    select
+        t as task,
+        new com.thornstack.homeops.tasks.api.TaskPrerequisiteResponse(
+            p.taskId,
+            p.title,
+            case
+                when p.status = com.thornstack.homeops.tasks.api.TaskStatus.COMPLETED then true
+                else false
+            end
+        ) as prerequisite
     from TaskEntity t
+        left join TaskDependencyEntity td
+            on td.id.dependentTaskId = t.taskId
+        left join TaskEntity p
+            on p.taskId = td.id.prerequisiteTaskId
     where t.householdId = :householdId
       and (:status is null or t.status = :status)
       and (
@@ -31,10 +44,15 @@ public interface TaskRepository extends JpaRepository<TaskEntity, UUID> {
           or (:archived = true and t.archivedAt is not null)
           or (:archived = false and t.archivedAt is null)
       )
+      and (
+          :projectId is null
+          or (:projectId = t.projectId)
+      )
     """)
-    List<TaskEntity> findTasks(
+    List<TaskWithPrerequisiteProjection> findTasks(
             @Param("householdId") UUID householdId,
             @Param("status") TaskStatus status,
-            @Param("archived") Boolean archived
+            @Param("archived") Boolean archived,
+            @Param("projectId") UUID projectId
     );
 }

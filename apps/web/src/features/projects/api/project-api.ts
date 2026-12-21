@@ -33,3 +33,18 @@ export async function createProject(
 
   return response.json();
 }
+
+export async function fetchProjectDetails(
+  householdId: string,
+  projectId: string
+): Promise<ProjectApiDto> {
+  const response = await fetch(
+    `/api/households/${householdId}/projects/${projectId}`,
+  );
+
+  if (!response.ok) {
+    throw new Error(`Could not load project (${response.status}).`);
+  }
+
+  return await response.json();
+}

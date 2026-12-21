@@ -2,9 +2,21 @@ import { ApiError } from "../../../shared/types";
 import type { CreateTaskInput, TaskApiDto, UpdateTaskInput } from "./types";
 
 export async function fetchIncompleteTasks(householdId: string): Promise<TaskApiDto[]> {
-  // Example: the HTTP portion inside your async function.
   const response = await fetch(
-    `/api/households/${householdId}/tasks?status=open&archived=false`,
+    `/api/households/${householdId}/tasks?status=open`,
+  );
+
+  if (!response.ok) {
+    throw new Error(`Could not load tasks (${response.status}).`);
+  }
+
+  const tasks: TaskApiDto[] = await response.json();
+  return tasks;
+}
+
+export async function fetchProjectTasks(householdId: string, projectId: string): Promise<TaskApiDto[]> {
+  const response = await fetch(
+    `/api/households/${householdId}/tasks?projectId=${projectId}`,
   );
 
   if (!response.ok) {

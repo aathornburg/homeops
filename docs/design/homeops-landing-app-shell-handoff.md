@@ -2676,14 +2676,14 @@ After this chunk, revisit creation title trimming and transaction boundary, pres
 - No listener found on port 8080. Live task-creation acceptance has not run. Next action: start the existing HomeopsApiApplication IntelliJ configuration, then execute the October 30 acceptance scope using isolated data and record cleanup.
 - Creation frontend remains subsequent work; do not repeat household mapping/validation implementation guidance.
 
-### October 31 — Task creation acceptance
+### October 31 ï¿½ Task creation acceptance
 
 - Developer started HomeopsApiApplication. Live creation acceptance passed 13 scenarios; see docs/api/task-creation-live-test-2026-10-31.md and corresponding JSON evidence.
 - Successful minimal/null/full creation, trimming/defaults and retrieval passed; unknown household returned 404; title/reference/instructions rejection returned 400 and left task count unchanged.
 - Isolated test data cleaned up; three existing tasks unchanged including versions. No injected post-save failure/rollback or frontend creation coverage.
 - Next feature area remains creation frontend. No production/test source changes, staging, or commit.
 
-## Session End — 2026-11-01
+## Session End ï¿½ 2026-11-01
 
 - Objective: creation frontend, with developer authoring all application/test code and assistant mentoring one motivated step at a time.
 - Baseline main at 70a5049b1687e32f4cd3cc0520b48dd2afea13f0. Accumulated staged/unstaged API/frontend/docs and untracked supporting files remain; old task-selection-context.ts is deleted. No staging, commit, push, or shutdown tests.
@@ -2692,7 +2692,7 @@ After this chunk, revisit creation title trimming and transaction boundary, pres
 - Add task now calls addTask from TodayPageShell instead of navigating. Developer confirms functionality and styling after placing icon/text in an inline-flex child inside shared Mantine-backed Button. Creation aside is currently empty.
 - Local editSession still owns editing snapshot/Save/Undo behavior; reconciling global edit-task mode with that local ownership remains future work, not completed.
 
-### Resume guidance — November 2
+### Resume guidance ï¿½ November 2
 
 - User explicitly chose a visible-content-first approach, rather than starting by separating update payload/form responsibilities. Respect this direction; do not restart with taskId/expectedVersion abstraction questions.
 - Desired immediate behavior: Add task opens aside with New task heading and close control; close uses existing closeTask guard. Existing TaskDetails remains for saved-task display/editing.
@@ -2701,21 +2701,21 @@ After this chunk, revisit creation title trimming and transaction boundary, pres
 - Relevant files: shared/aside/aside-context.ts and aside-provider.tsx; routes/_postAuth/route.tsx and today.tsx; features/tasks/task-details.tsx and task-form-schema.ts. Backend creation acceptance already passed 13 scenarios recorded in docs/api/task-creation-live-test-2026-10-31.md/json; do not repeat backend implementation.
 - Teaching preference: one step at a time; inspect actual saved source before saying a change is missing. Provide concrete small snippets when requested, but leave all application/test edits to developer. No scheduled reminder requested.
 
-## Session Start — 2026-11-02
+## Session Start ï¿½ 2026-11-02
 
 - Resumed November 1 visible-content-first checkpoint. Branch main, HEAD 70a5049; accumulated staged/unstaged and untracked work remains. No application/test changes or commit.
 - Source inspection: no CreateTaskDetails or create-task references in tasks; shell aside still renders saved-task details. Next objective remains a New task heading and guarded close control in a separate creation component, rendered for add-task mode.
 - Fresh frontend lint and build both fail on unused LinkButton import in routes/_postAuth/today.tsx line 7. Developer correction needed. Broader accumulated changes have not received a full review; no commit attempted.
 - Resume one step at a time with the creation aside content after clearing the unused import. Backend creation acceptance remains recorded separately; no backend checks repeated today.
 
-## Session End — 2026-11-02
+## Session End ï¿½ 2026-11-02
 
 - Developer paused until tomorrow. Resume creation form instructions/editor dirty tracking, one motivated step at a time. Developer authors wiring/application/test code; assistant was explicitly authorized today to add only creation form presentation.
 - Branch main, HEAD 70a5049. Accumulated staged/unstaged/untracked work remains. No shutdown tests, staging, commit, push, or scheduled reminder.
 - Completed: creation aside layout; developer connected guarded close/Cancel, React Hook Form five empty defaults and registered fields, schema resolver, dropdown mappings, error rendering/accessibility, noValidate, externally associated submit button with footer outside scrolling form, dirty/saving reporting and unmount cleanup. Submission currently logs form values; persistence is not connected.
 - Last verification: focused creation component ESLint passed. Frontend build remains blocked by unused LinkButton import in routes/_postAuth/today.tsx line 7. No browser acceptance by assistant. Explained that unconditional aria-describedby references to absent conditional error nodes are ignored; conditional IDs are optional tidiness, not required correction.
 
-### Resume guidance — November 3
+### Resume guidance ï¿½ November 3
 
 - Immediate goal: instructions changes should participate in the unsaved-changes warning, and undoing back to the initial document should clear instructions dirty state.
 - Last saved source inspected before guidance still had the instructions textarea and no useEditor. Reinspect saved work before claiming anything missing.
@@ -2723,14 +2723,14 @@ After this chunk, revisit creation title trimming and transaction boundary, pres
 - Next first action: inspect developer progress, then help connect/render the rich-text editor and this dirty check. Verify typing instructions triggers leave confirmation and undo to baseline clears it when other fields are clean. Instructions submission/JSON conversion, options loading/failure handling, actual create mutation and pending/error/success behavior remain later work.
 - Teaching checkpoint: developer understood effect cleanup as analogous to ngOnDestroy, with extra cleanup before dependency-driven reruns; reportEditingState is stable via useCallback in provider. Do not repeat the entire explanation unless asked.
 
-## Session Start — 2026-11-03
+## Session Start ï¿½ 2026-11-03
 
 - Baseline main at 70a5049; accumulated staged/unstaged/untracked work remains. No application changes or commit; full accumulated review remains pending.
 - Reinspected CreateTaskDetails: ordinary fields and guarded close are connected; instructions remains an untracked textarea, submission logs values. Resume instructions editor and dirty tracking from November 2 checkpoint.
 - Fresh build fails on unused LinkButton import in routes/_postAuth/today.tsx:7. Whitespace check flags today.tsx:34 and vite.config.ts EOF. Developer corrections required before commit. Backend acceptance remains recorded separately; not repeated.
 - First reasoning exercise: explain why instructions-only typing currently does not trigger the leave warning, by tracing reportEditingState in CreateTaskDetails.
 
-## Session End — 2026-11-03
+## Session End ï¿½ 2026-11-03
 
 - Developer paused until tomorrow. Explicit resume instruction: evaluate current saved code and where the developer is in their understanding; guide from that assessment. Do not simply repeat the latest extraction assignment or assume it remains the right first step.
 - Baseline main at 70a5049; accumulated staged/unstaged/untracked work remains. No shutdown verification, staging, commit, push, or reminder.
@@ -2739,7 +2739,7 @@ After this chunk, revisit creation title trimming and transaction boundary, pres
 - Discussed why optionsMissing distinguishes unavailable data from successfully loaded empty arrays, why failed background refresh with cached options keeps form visible, and how TaskEditorOptionsState replaces the form during missing-data loading/failure.
 - Developer identified substantial duplicate UI and logic and prefers a shared form component. Custom options hook was proposed but NOT implemented or required; developer challenged it because it leaves duplicated UI. Agreed to work directly toward a shared TaskEditor, without requiring an intermediate hook extraction.
 
-### Resume guidance — November 4
+### Resume guidance ï¿½ November 4
 
 - First assess actual code progress and the developer's immediate needs; do not automatically repeat the most recent instructions. Explain the purpose of each step before mechanics. Developer understands the component boundaries; avoid restarting with boundary quiz questions.
 - Accepted direction: shared editor owns editable title, assignee, project, dates, instructions, form validation and common UI/state. Create/edit callers own their request behavior; edit retains taskId/expectedVersion and existing Save/Undo coordination. Both pass initial editable values and submission callbacks. Exact interface remains to be developed together.
@@ -2747,14 +2747,14 @@ After this chunk, revisit creation title trimming and transaction boundary, pres
 - Relevant files: apps/web/src/features/tasks/task-details.tsx, create-task-details.tsx, task-editor-options-state.tsx, task-form-schema.ts; parent task Save/Undo in task-details remains outside extraction.
 - Developer writes application/test code. Guide one motivated step at a time; provide concrete help when requested. Shared loading/error UI hardcodes edit wording and needs adaptation before reuse for creation. Actual create submission remains unfinished (logs values); request conversion and pending/error/success handling still later work.
 
-## Session Start — 2026-11-04
+## Session Start ï¿½ 2026-11-04
 
 - Baseline main at 70a5049; accumulated staged/unstaged/untracked work remains. No code edits, staging or commit. Full accumulated review remains pending.
 - TaskEditor now exists as a copied edit form; task-details still defines and renders EditTaskDetailsComponent, so extraction is not wired yet. TaskEditor imports Button and useQuery as types despite runtime usage, lacks the ProseMirrorNode import, and uses the Mantine Button type instead of the existing shared Button component.
 - Fresh lint fails on unused saveError/setSaveError in create-task-details.tsx:31. Whitespace check fails on today.tsx:33 and vite.config.ts EOF. Build started; result recorded in chat.
 - Resume with correcting and connecting the extracted editor before generalizing its interface. Preserve parent Save/Undo coordination. Developer authors all code; one motivated step at a time.
 
-## Session End — 2026-11-04
+## Session End ï¿½ 2026-11-04
 
 - Developer reports completing a first pass wiring task-details and create-task-details to the shared TaskEditor. Explicit request: give thoughts tomorrow, when development resumes. Latest implementation has not been inspected or verified; defer review until next session.
 - Baseline main at 70a5049b1687e32f4cd3cc0520b48dd2afea13f0. Accumulated staged/unstaged API/frontend/docs and untracked supporting files remain, including task-editor.tsx, create-task-details.tsx and update-task.tsx. No shutdown tests, application/test edits, staging, commit or push.
@@ -2762,25 +2762,25 @@ After this chunk, revisit creation title trimming and transaction boundary, pres
 - Developer wants to work independently; inspect their actual solution and assess it on its merits. Do not assume they followed suggested interfaces or restart with prescribed extraction steps.
 - Earlier session checks failed: lint on unused creation saveError/setSaveError; build additionally on TaskEditor type-only runtime imports and missing ProseMirrorNode; whitespace in today.tsx and vite.config.ts. These findings predate the latest work and must be rechecked before presenting them as current.
 
-### Resume guidance — November 5
+### Resume guidance ï¿½ November 5
 
 - First review saved task-details.tsx, create-task-details.tsx, task-editor.tsx, task-form-schema.ts and relevant request types/callbacks, then run proportionate frontend lint/build and whitespace checks.
 - Give concrete thoughts on the first-pass wiring: shared form initial values and instructions, add/edit content, callback payloads and ID/version ownership, existing update Save/Undo coordination, guarded close/cancel and dirty state, option loading/errors, pending state and submission success/failure. Distinguish unfinished creation behavior from regressions; preserve user authorship.
 - Lead with actionable findings and what already works. Let developer make code corrections; continue one focused step at a time when guidance is requested. No automatic timed notification requested or created.
 
-### Commit/push request — November 4
+### Commit/push request ï¿½ November 4
 
 - User explicitly requested committing and pushing accumulated changes. Fresh frontend lint fails with 19 unused import/state/prop errors in task-details.tsx and task-editor.tsx; production build also fails. No source corrections made to preserve developer authorship.
 - Static review also finds TaskEditor handleSubmit callback calls onSubmit without returning/awaiting its promise; pending/error handling needs review tomorrow. Creation currently logs values. Treat this as unfinished work, not a verified feature.
 - Commit/push deferred pending explicit authorization for a work-in-progress checkpoint with failing checks, as required by engineering-steward review workflow. No staging, commit or push performed.
 
-### Authorized WIP backup — November 4
+### Authorized WIP backup ï¿½ November 4
 
 - User explicitly authorized committing and pushing a work-in-progress checkpoint despite failing lint/build; fixes deferred until tomorrow.
 - Scope: accumulated API, web, development seed, API collections/evidence and handoff documentation. Generated apps/web/.tanstack temporary files excluded.
 - Known verification: frontend lint/build fail on 19 unused declarations from shared-editor extraction; no claim of passing runtime acceptance for current revision. Review shared-editor async submission and incomplete creation behavior next session.
 
-## Session Start — 2026-11-05
+## Session Start ï¿½ 2026-11-05
 
 - Baseline main at 44899891ced6b4c2dad9aa02840f2828ebb26b40; prior WIP checkpoint is committed. Only untracked .tanstack temporary files remain. No application/test edits or new commit.
 - Fresh frontend lint and build fail on 19 unused declarations; git diff --check passes. No browser acceptance performed.
@@ -2788,7 +2788,7 @@ After this chunk, revisit creation title trimming and transaction boundary, pres
 - Review blockers: edit caller declares its own permanently null editSession and throws before mutation; shared handleSubmit callback does not return/await onSubmit; instructions JSON is incorrectly treated as an editor instance in update conversion; caller saveError is not rendered/passed to shared editor. Cancel calls viewTask while parent local editSession remains active and provider may already be view-task, so edit exit coordination needs repair.
 - Resume first with tracing parent and child editSession ownership. Preserve developer authorship and guide one motivated step at a time. Then address async submission, instructions conversion, visible errors, and cancel/success transitions before creation persistence.
 
-## Session End — 2026-11-05
+## Session End ï¿½ 2026-11-05
 
 - Developer is done for the day and requests recommendations tomorrow. Start next session by inspecting latest saved progress, then provide concrete review findings and one motivated next step. Do not assume the last suggested task remains incomplete. No scheduled notification requested.
 - Branch main; HEAD 44899891ced6b4c2dad9aa02840f2828ebb26b40. Modified task API/types, create-task-details, task-details, task-editor, Today route, aside context/provider and this handoff; new untracked create-task.tsx and generated .tanstack files. No shutdown tests, staging, commit or push.
@@ -2799,7 +2799,7 @@ After this chunk, revisit creation title trimming and transaction boundary, pres
 - Resume review: inspect create-task.tsx, API create function/types, CreateTaskDetails and successful-save aside action. Assess payload contract, request wiring, pending/error/success behavior, cache refresh and guarded versus successful transitions. Run proportionate verification at next start, not shutdown.
 - Teaching preference: describe scenarios and nuances; do not hand over code unless explicitly requested. Developer authors application/test changes; guide one step at a time. Explicit styling-fix authorization today does not authorize unrelated implementation tomorrow.
 
-## Session Start — 2026-11-06
+## Session Start ï¿½ 2026-11-06
 
 - Restored November 5 checkpoint against main at 44899891ced6b4c2dad9aa02840f2828ebb26b40. Pre-existing changes remain in task API/types, creation/details/editor, Today route, aside context/provider and this handoff; untracked create-task.tsx and generated .tanstack remain. No source edits or commit.
 - Confirmed shared editor returns submission promise, normalizes instructions, and displays caller errors; completeEdit checks current mode/task before switching to view without leave confirmation. Runtime behavior not rechecked.
@@ -2807,7 +2807,7 @@ After this chunk, revisit creation title trimming and transaction boundary, pres
 - Fresh build fails TS1138 at create-task.tsx:17. Lint fails with 18 errors (parser error, unused creation input and unused imports/state in details/editor). git diff --check passes. No browser checks or commit while implementation is unfinished.
 - Today's proposed objective: get basic task creation through pending, success/cache refresh and failure/retry behavior. Resume with reasoning about what successful creation should show and whether Undo belongs in this first slice; preserve developer authorship and provide no implementation code unless requested.
 
-## Session End — 2026-11-06
+## Session End ï¿½ 2026-11-06
 
 - Resume tomorrow with wiring the Unscheduled section on Today. User authors data/application logic; assistant was explicitly authorized to add only this section's UI.
 - Branch main; HEAD baseline 44899891ced6b4c2dad9aa02840f2828ebb26b40. Accumulated API/frontend/documentation changes remain uncommitted; generated .tanstack and create-task.tsx are untracked. No staging, commit, push or shutdown verification.
@@ -2947,3 +2947,58 @@ After this chunk, revisit creation title trimming and transaction boundary, pres
 
 - The New project checklist now shows an Undo notice when unchecking a task clears a link from another task that depends on it. `projects_.new.tsx` passes `getLatestTaskPlan` using React Hook Form's `getValues('taskPlan')`. `handleUndo` calls it once and uses that result for both selected IDs and dependencies. TypeScript passed. The browser sequence of unchecking Sand walls, selecting Buy paint, and undoing the uncheck remains unverified.
 - Resume with the separate scenario where the unchecked task has prerequisites of its own. Example: Paint walls depends on Sand walls, and Sand walls depends on Patch holes. Undo already restores the Paint walls link in the current implementation. Trace the Sand walls entry removed by `dependencies.delete(taskId)` and capture its prerequisites before deletion so Undo can restore that link too. Start by checking that both links return in this example. Alan is implementing and prefers focused guidance.
+
+## Session End - 2026-11-21
+
+- Alan committed and pushed the checklist and Undo checkpoint as aff66bf. New project now submits the title, selected task IDs, and a dependency record built with Object.fromEntries. It awaits the create mutation and navigates to /projects. Alan kept navigation inside the existing try block.
+- The form now renders saveError above the checklist with role="alert". Frontend type check and production build passed. Browser verification was blocked by restricted loopback access and unavailable headless browser control.
+- Resume with a failed create request. Verify the alert appears on /projects/new and the name and selected tasks survive. Then check that a title-only success redirects to /projects, shows the new row, and gives one success notice. The notice still shows Undo with the delete call commented out. The server still accepts only title, so saving selected tasks and dependencies is pending.
+
+
+## Session End - 2026-11-22
+
+- Verified both project save paths in the browser. A failed save kept the form and selected task intact. A title-only save redirected to Projects with one success notice. After adding task assignment, a separate browser check confirmed the selected task showed its new project on Today after a full reload.
+- CreateProjectRequest defaults omitted selectedTaskIds and dependencies to empty. ProjectService.createProject validates selected tasks with one bulk lookup, calls validateDependencies, and saves the project and task assignments in one transaction. The validator checks for a null prerequisite list before checking membership on both sides of each link. Dependency links still need to be persisted.
+- Resume with iterative cycle detection in ProjectValidatorService.validateDependencies. Start with a visual before writing code. Draw Sand walls as a prerequisite for Paint walls and Prime trim, then trace the reverse map, remaining prerequisite counts, and queue. Add a dependency from Sand walls back to Paint walls and show why the queue empties with tasks still unprocessed. Alan wants to use Kahn's algorithm and prefers focused guidance while implementing it.
+
+## Session End - 2026-11-24
+
+- `ProjectValidatorService.validateNoDependencyCycles` now uses Kahn's algorithm with an `ArrayDeque` for ready tasks. It decrements remaining prerequisite counts, treats a missing dependency-map entry as an empty list, and rejects a graph if any count remains positive after the queue drains. The API compiled on Java 21. Neither case has been tested against the endpoint yet.
+- Resume by testing the local create-project endpoint with disposable test data. Verify that a valid chain (`A -> B -> C` with no map entry for `C`) succeeds and that a cycle (`A -> B -> A`) returns HTTP 400 for cycle validation. If the endpoint is blocked, run focused validator tests and report that endpoint behavior remains unverified.
+
+## Session End - 2026-11-25
+
+- Spring MockMvc with in-memory repository stubs verified that `A -> B -> C` (no map key for `C`) returned 200 and assigned all three tasks, and `A -> B -> A` returned 400 before saving or assigning anything. Alan's frontend could reach the restarted backend, but this session could not reach either local port, so live API and PostgreSQL verification remain open.
+- Added `V9__create_task_dependency.sql` with a composite key, two cascading task foreign keys, a self-link check, and app read/insert grants. Migration application is not verified. Alan added `TaskDependencyEntity` with an embedded `TaskDependencyId` record and injected `TaskDependencyRepository` into `ProjectService`. At pause, the repository still declares `UUID` as its ID type, and `saveProjectDependencies` is empty and not called.
+- Resume with Alan implementing the write. Use `TaskDependencyId` as the repository ID type and convert the validated prerequisite-to-dependents map into one row per pair. Call the helper after task assignment and before returning from the existing `createProject` transaction. No separate dependency service yet. First check: `{Sand walls: [Paint walls, Prime trim]}` should produce exactly two rows, both with Sand walls as the prerequisite.
+
+## Session End - 2026-12-05
+
+- Alan verified the saved project dependency rows in PostgreSQL after implementing `saveProjectDependencies`. That supersedes the November 25 persistence checkpoint.
+- The dedicated `/projects/$projectId` route works. `ProjectDetailsPage` has the approved full-page layout, ready/waiting groups, a featured task, and a plain folder unless all tasks are complete. The route still passes sample data. Alan owns the wiring.
+- `projectDetailsQueryOptions(householdId, projectId)` and the frontend request to `GET /api/households/{householdId}/projects/{projectId}` exist. The Spring project controller currently only has the collection GET. Add the project-by-ID GET for the new query, or use the existing list query if only proving the title first.
+- Resume in `projects_.$projectId.tsx`. Read `projectId` from `Route.useParams()` and `householdId` from `useHousehold()`. Call `useQuery` in `RouteComponent`, handle pending/error there, and replace the sample title with the fetched title. Do not call `useQuery` in a loader. If route preloading becomes useful later, the loader can use the shared `queryClient.ensureQueryData` once it can access the household ID.
+- First check: open two different projects, then refresh one detail URL directly. Each should show its own title. Leave task grouping, completion state, and action callbacks for after that check.
+
+## Session End - 2026-12-07
+
+- The project detail route now reads both IDs, runs the detail query, and renders the returned title. The Spring GET looks up the project by household ID and project ID. The frontend type check and API compile passed. The live title check is pending because the API was unreachable on port 8080 during review.
+- Resume by opening two projects with different titles and refreshing the second detail URL. Once the heading is verified, pick up with the sample ready and waiting task groups. Alan wants to keep the local `projectDetails` variable and title fallback while wiring the groups in the style of `today.tsx`.
+- Alan chose `GET /api/households/{householdId}/projects/{projectId}/tasks` for the project page. A separate collection lets the page refresh or eventually paginate its tasks independently of project metadata. Household members should see one another's edits and completions. The cross-browser refresh strategy is still open.
+- Next coding step after the title check: define the project task summary for the nested GET. Start with the task ID, title, and the IDs and titles of its unfinished prerequisites. Check with Install vanity depending on Order vanity. Fetching the project tasks should identify Order vanity as a blocker. After it is completed, fetching again should return Install vanity with no unfinished prerequisites.
+
+## Session End - 2026-12-11
+
+- Keep the planned `GET /api/households/{householdId}/projects/{projectId}/tasks` endpoint. The response type is still open. Project Details still uses sample task groups, and the live title check remains pending.
+- Resume by deciding whether Today also needs the IDs and titles of unfinished prerequisites. `TaskService.toResponse` currently reads `isBlocked` and `blockedDescription` from the task itself. Those fields cannot identify which tasks it depends on.
+- If both views need that information, add a list of unfinished prerequisite summaries directly to the existing `TaskResponse` record and follow the frontend mapping pattern in `mapTaskToTodayTaskProjection`. If only Projects needs the details, consider a separate `ProjectTaskResponse`. Alan will implement the change.
+- Check that completing Order vanity moves Install vanity from Waiting to Ready on the next fetch when it has no other blockers.
+
+## Session End - 2026-12-20
+
+- Alan implemented the repository read path for task prerequisites: `TaskRepository.findTasks` now accepts an optional project ID and selects `t as task` together with a constructor-built `TaskPrerequisiteResponse as prerequisite` using two left joins. `TaskWithPrerequisiteProjection` exposes the entity and prerequisite response; `TaskService.collapsePrerequisites` uses `orElseGet` to add one response per task and appends valid prerequisites. The task collection API now accepts `projectId` as a query parameter (superseding the earlier nested endpoint plan). Runtime Hibernate/query and full end-to-end verification remain unconfirmed.
+- Alan chose to work on frontend presentation architecture before the pending data-wiring fixes. Resume here first: retain `mapTaskApiDtoToTaskModel` as the API boundary mapper (date parsing, normalized `TaskModel`). Share a per-task `TaskPresentationModel` (`task: TaskModel`, `timing: TaskTiming`) and `prepareTaskPresentation(task, referenceDate)` in `features/tasks`. It handles display-ready facts such as due/planned date labels, not page-specific grouping.
+- Both route components should call only their page-specific presenter: `prepareTodayPresentation(tasks, referenceDate)` or `prepareProjectPresentation(tasks, referenceDate)`. Each presenter groups and sorts its collection according to its own rules, then calls the same `prepareTaskPresentation` for each individual task. Today groups by date (Today/Upcoming/Unscheduled); Projects groups by unfinished prerequisites (Ready/Waiting), with completion and featured-task decisions scoped to the project. Do not introduce a separate ProjectTaskProjection or duplicate the shared presenter. Refactor Today to the shared model after proving the project implementation.
+- First coding step tomorrow: define `TaskPresentationModel` and `TaskTiming` in `features/tasks/types.ts`, using `TaskModel` directly, and start the shared `features/tasks/task-presenter.ts` by extracting/reusing the existing timing-label logic from `features/today/task-presenter.ts`. Example check: Order vanity due tomorrow has the same timing label on both pages, even though it belongs in Upcoming on Today and Ready on Projects. Then continue the stub in `features/projects/project-presenter.ts`, which currently accepts a single `TaskModel` and returns nothing; it should accept the task array. The project route has begun wiring its ready/waiting props from the presenter, but the call is unfinished.
+- Deferred fixes after the presentation design: `projectTasksQueryOptions` and `projectDetailsQueryOptions` currently share the same key; give the task collection a distinct key (e.g., append `tasks`). `TaskApiDto` declares prerequisite `name` but Java returns `title`; preserve prerequisites in `TaskModel` and `mapTaskApiDtoToTaskModel`. Verify project-task query and invalidation, and ensure inactive/completed tasks and manually blocked tasks are treated appropriately. Check that completing Order vanity moves Install vanity from Waiting to Ready when there are no other blockers.
+- Alan owns application changes and requested the same coaching guidance next session. No application edits, shutdown tests, commit, push, or scheduled reminder made.

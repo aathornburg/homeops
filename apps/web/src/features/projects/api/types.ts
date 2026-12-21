@@ -4,5 +4,7 @@ export type ProjectApiDto = {
 };
 
 export type CreateProjectInput = {
-  title: string
+  title: string;
+  selectedTaskIds: string[];
+  dependencies: Record<string, string[]>;
 }

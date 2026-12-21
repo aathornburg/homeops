@@ -21,6 +21,7 @@ import { Route as preAuthWhyRouteImport } from './routes/(pre-auth)/why'
 import { Route as preAuthResourcesRouteImport } from './routes/(pre-auth)/resources'
 import { Route as preAuthPricingRouteImport } from './routes/(pre-auth)/pricing'
 import { Route as PostAuthProjectsNewRouteImport } from './routes/_postAuth/projects_.new'
+import { Route as PostAuthProjectsProjectIdRouteImport } from './routes/_postAuth/projects_.$projectId'
 
 const PostAuthRouteRoute = PostAuthRouteRouteImport.update({
   id: '/_postAuth',
@@ -81,6 +82,12 @@ const PostAuthProjectsNewRoute = PostAuthProjectsNewRouteImport.update({
   path: '/projects/new',
   getParentRoute: () => PostAuthRouteRoute,
 } as any)
+const PostAuthProjectsProjectIdRoute =
+  PostAuthProjectsProjectIdRouteImport.update({
+    id: '/projects_/$projectId',
+    path: '/projects/$projectId',
+    getParentRoute: () => PostAuthRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -93,6 +100,7 @@ export interface FileRoutesByFullPath {
   '/projects': typeof PostAuthProjectsRoute
   '/tasks': typeof PostAuthTasksRoute
   '/today': typeof PostAuthTodayRoute
+  '/projects/$projectId': typeof PostAuthProjectsProjectIdRoute
   '/projects/new': typeof PostAuthProjectsNewRoute
 }
 export interface FileRoutesByTo {
@@ -106,6 +114,7 @@ export interface FileRoutesByTo {
   '/projects': typeof PostAuthProjectsRoute
   '/tasks': typeof PostAuthTasksRoute
   '/today': typeof PostAuthTodayRoute
+  '/projects/$projectId': typeof PostAuthProjectsProjectIdRoute
   '/projects/new': typeof PostAuthProjectsNewRoute
 }
 export interface FileRoutesById {
@@ -121,6 +130,7 @@ export interface FileRoutesById {
   '/_postAuth/projects': typeof PostAuthProjectsRoute
   '/_postAuth/tasks': typeof PostAuthTasksRoute
   '/_postAuth/today': typeof PostAuthTodayRoute
+  '/_postAuth/projects_/$projectId': typeof PostAuthProjectsProjectIdRoute
   '/_postAuth/projects_/new': typeof PostAuthProjectsNewRoute
 }
 export interface FileRouteTypes {
@@ -136,6 +146,7 @@ export interface FileRouteTypes {
     | '/projects'
     | '/tasks'
     | '/today'
+    | '/projects/$projectId'
     | '/projects/new'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -149,6 +160,7 @@ export interface FileRouteTypes {
     | '/projects'
     | '/tasks'
     | '/today'
+    | '/projects/$projectId'
     | '/projects/new'
   id:
     | '__root__'
@@ -163,6 +175,7 @@ export interface FileRouteTypes {
     | '/_postAuth/projects'
     | '/_postAuth/tasks'
     | '/_postAuth/today'
+    | '/_postAuth/projects_/$projectId'
     | '/_postAuth/projects_/new'
   fileRoutesById: FileRoutesById
 }
@@ -260,6 +273,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PostAuthProjectsNewRouteImport
       parentRoute: typeof PostAuthRouteRoute
     }
+    '/_postAuth/projects_/$projectId': {
+      id: '/_postAuth/projects_/$projectId'
+      path: '/projects/$projectId'
+      fullPath: '/projects/$projectId'
+      preLoaderRoute: typeof PostAuthProjectsProjectIdRouteImport
+      parentRoute: typeof PostAuthRouteRoute
+    }
   }
 }
 
@@ -270,6 +290,7 @@ interface PostAuthRouteRouteChildren {
   PostAuthProjectsRoute: typeof PostAuthProjectsRoute
   PostAuthTasksRoute: typeof PostAuthTasksRoute
   PostAuthTodayRoute: typeof PostAuthTodayRoute
+  PostAuthProjectsProjectIdRoute: typeof PostAuthProjectsProjectIdRoute
   PostAuthProjectsNewRoute: typeof PostAuthProjectsNewRoute
 }
 
@@ -280,6 +301,7 @@ const PostAuthRouteRouteChildren: PostAuthRouteRouteChildren = {
   PostAuthProjectsRoute: PostAuthProjectsRoute,
   PostAuthTasksRoute: PostAuthTasksRoute,
   PostAuthTodayRoute: PostAuthTodayRoute,
+  PostAuthProjectsProjectIdRoute: PostAuthProjectsProjectIdRoute,
   PostAuthProjectsNewRoute: PostAuthProjectsNewRoute,
 }
 

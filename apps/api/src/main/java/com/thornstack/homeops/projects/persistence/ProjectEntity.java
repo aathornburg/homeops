@@ -2,6 +2,7 @@ package com.thornstack.homeops.projects.persistence;
 
 import jakarta.persistence.*;
 
+import java.util.List;
 import java.util.UUID;
 
 @Entity
@@ -22,7 +23,10 @@ public class ProjectEntity {
     protected ProjectEntity() {
     }
 
-    public ProjectEntity(UUID householdId, String title) {
+    public ProjectEntity(
+            UUID householdId,
+            String title
+    ) {
         this.householdId = householdId;
         this.title = title;
     }

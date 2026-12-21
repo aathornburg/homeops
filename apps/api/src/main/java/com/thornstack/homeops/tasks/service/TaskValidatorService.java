@@ -62,9 +62,9 @@ public class TaskValidatorService {
     public void validateProject(UUID projectId, UUID householdId) {
         if (projectId != null) {
             projectRepository
-                    .findByProjectIdAndHouseholdId(
-                            projectId,
-                            householdId
+                    .findByHouseholdIdAndProjectId(
+                            householdId,
+                            projectId
                     )
                     .orElseThrow(() -> new ResponseStatusException(
                             HttpStatus.BAD_REQUEST,

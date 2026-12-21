@@ -6,6 +6,7 @@ import com.thornstack.homeops.projects.persistence.ProjectRepository;
 import com.thornstack.homeops.tasks.api.*;
 import com.thornstack.homeops.tasks.persistence.TaskEntity;
 import com.thornstack.homeops.tasks.persistence.TaskRepository;
+import com.thornstack.homeops.tasks.persistence.TaskWithPrerequisiteProjection;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -14,7 +15,9 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -62,12 +65,38 @@ public class TaskService {
     public List<TaskResponse> getTasks(
             UUID householdId,
             TaskStatus status,
-            Boolean archived
+            Boolean archived,
+            UUID projectId
     ) {
-        return taskRepository.findTasks(householdId, status, archived)
-                .stream()
-                .map(task -> toResponse(task, householdId))
-                .toList();
+        return collapsePrerequisites(
+                taskRepository.findTasks(householdId, status, archived,  projectId),
+                householdId
+        );
+    }
+
+    private List<TaskResponse> collapsePrerequisites(List<TaskWithPrerequisiteProjection> tasks, UUID householdId) {
+        List<TaskResponse> taskResponses = new ArrayList<>();
+
+        for (TaskWithPrerequisiteProjection task : tasks) {
+            TaskResponse taskResponse = taskResponses.stream()
+                    .filter(response ->
+                            response.taskId()
+                                    .equals(task.getTask().getTaskId().toString()))
+                    .findFirst()
+                    .orElseGet(() -> {
+                        TaskResponse newTaskResponse = toResponse(task.getTask(), householdId);
+                        taskResponses.add(newTaskResponse);
+                        return newTaskResponse;
+                    });
+
+            TaskPrerequisiteResponse taskPrerequisiteResponse = task.getPrerequisite();
+
+            if (taskPrerequisiteResponse != null && taskPrerequisiteResponse.taskId() != null) {
+                taskResponse.prerequisites().add(taskPrerequisiteResponse);
+            }
+        }
+
+        return taskResponses;
     }
 
     @Transactional
@@ -189,7 +218,10 @@ public class TaskService {
         taskRepository.delete(task);
     }
 
-    private TaskResponse toResponse(TaskEntity task, UUID householdId) {
+    private TaskResponse toResponse(
+            TaskEntity task,
+            UUID householdId
+    ) {
         TaskAssigneeResponse assignee = null;
 
         if (task.getAssigneeId() != null) {
@@ -212,9 +244,9 @@ public class TaskService {
 
         if (task.getProjectId() != null) {
             var projectEntity = projectRepository
-                    .findByProjectIdAndHouseholdId(
-                            task.getProjectId(),
-                            householdId
+                    .findByHouseholdIdAndProjectId(
+                            householdId,
+                            task.getProjectId()
                     )
                     .orElseThrow(() -> new IllegalStateException(
                             "Task references a missing project"
@@ -230,6 +262,8 @@ public class TaskService {
                 ? null
                 : objectMapper.readTree(task.getInstructions());
 
+        TaskPrerequisiteResponse prerequisite = null;
+
         return new TaskResponse(
                 task.getTaskId().toString(),
                 task.getVersion(),
@@ -238,6 +272,7 @@ public class TaskService {
                 assignee,
                 project,
                 task.isBlocked(),
+                new ArrayList<>(),
                 task.getBlockedDescription(),
                 task.getDueDate(),
                 task.getScheduledDate(),
