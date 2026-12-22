@@ -34,5 +34,7 @@ export function mapTaskApiDtoToTaskModel(dto: TaskApiDto): TaskModel {
     capabilities: dto.capabilities,
 
     project: dto.project,
+
+    prerequisites: dto.prerequisites
   };
 }

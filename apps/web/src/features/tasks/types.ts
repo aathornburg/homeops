@@ -30,5 +30,11 @@ export type TaskModel = {
   project: {
     projectId: string
     title: string
-  } | null
+  } | null,
+
+  prerequisites: {
+    taskId: string,
+    name: string,
+    isCompleted: boolean
+  }[]
 }
