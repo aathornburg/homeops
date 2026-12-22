@@ -26,7 +26,7 @@ function RouteComponent() {
     return <div>Boo!</div>
   }
 
-  const projectsModel = prepareProjectPresentation(tasksQuery.data)
+  const projectsModel = prepareProjectPresentation(tasksQuery.data);
 
   return (
     <ProjectDetailsPage
