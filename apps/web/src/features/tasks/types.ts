@@ -1,5 +1,5 @@
 import type { JSONContent } from "@tiptap/core"
-import type { CalendarDate } from "../../shared/types"
+import type { CalendarDate, RouteDestination } from "../../shared/types"
 
 export type TaskModel = {
   taskId: string
@@ -37,4 +37,35 @@ export type TaskModel = {
     name: string,
     isCompleted: boolean
   }[]
+}
+
+export type TaskPresentationModel = {
+  referenceTaskId: string,
+  version: number,
+  title: string,
+  destination: RouteDestination,
+  taskCompletionState: TaskCompletionState,
+  dueDate: CalendarDate | null,
+  scheduledDate: CalendarDate | null,
+  projectProjection: ProjectProjection | null,
+  assigneeProjection: AssigneeProjection | null
+}
+
+
+export type TaskCompletionState = {
+  blocking:
+  | { kind: 'unblocked' }
+  | { kind: 'blocked'; description: string | null }
+
+  canComplete: boolean
+}
+
+export type ProjectProjection = {
+  id: string,
+  title: string
+}
+
+export type AssigneeProjection = {
+  memberId: string,
+  name: string
 }

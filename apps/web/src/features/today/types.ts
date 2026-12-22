@@ -1,39 +1,10 @@
-import type { CalendarDate, RouteDestination } from "../../shared/types";
+import type { CalendarDate } from "../../shared/types";
+import type { TaskPresentationModel } from "../tasks/types";
 
 export type TodayTasksModel = {
-  todayTasks: TodayTaskProjection[],
-  upcomingTasks: TodayTaskProjection[],
-  unscheduledTasks: TodayTaskProjection[]
-}
-
-export type TodayTaskProjection = {
-  referenceTaskId: string,
-  version: number,
-  title: string,
-  destination: RouteDestination,
-  taskCompletionState: TaskCompletionState,
-  dueDate: CalendarDate | null,
-  scheduledDate: CalendarDate | null,
-  projectProjection: ProjectProjection | null,
-  assigneeProjection: AssigneeProjection | null
-}
-
-export type TaskCompletionState = {
-  blocking:
-  | { kind: 'unblocked' }
-  | { kind: 'blocked'; description: string | null }
-
-  canComplete: boolean
-}
-
-export type ProjectProjection = {
-  id: string,
-  title: string
-}
-
-export type AssigneeProjection = {
-  memberId: string,
-  name: string
+  todayTasks: TaskPresentationModel[],
+  upcomingTasks: TaskPresentationModel[],
+  unscheduledTasks: TaskPresentationModel[]
 }
 
 export type TodayPresentationModel = {
@@ -44,7 +15,7 @@ export type TodayPresentationModel = {
 }
 
 export type TodayTaskPresentationModel = {
-  task: TodayTaskProjection,
+  task: TaskPresentationModel,
   timing: TodayTaskTiming
 }
 
