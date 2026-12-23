@@ -1,10 +1,10 @@
 import type { CalendarDate } from "../../shared/types";
-import type { TaskPresentationModel } from "../tasks/types";
+import type { TaskModel, TaskPresentationModel } from "../tasks/types";
 
 export type TodayTasksModel = {
-  todayTasks: TaskPresentationModel[],
-  upcomingTasks: TaskPresentationModel[],
-  unscheduledTasks: TaskPresentationModel[]
+  todayTasks: TaskModel[],
+  upcomingTasks: TaskModel[],
+  unscheduledTasks: TaskModel[]
 }
 
 export type TodayPresentationModel = {

@@ -4,34 +4,37 @@ import { calculateDaysBetween, formatShortReadableDate } from "../../shared/cale
 import type { TaskPresentationModel, TaskModel } from "../tasks/types";
 
 export function prepareTodayPresentation(groupedTasks: TodayTasksModel, referenceDate: CalendarDate): TodayPresentationModel {
+  // Prep tasks
+  // Group tasks
   return {
     date: referenceDate,
-    todayTasks: groupedTasks.todayTasks.map(task => ({
-      task,
-      timing: {
-        due: task.dueDate ? {
-          label: determineLabel(task.dueDate, referenceDate, true)
-        } : null,
-        scheduled: task.scheduledDate ? {
-          label: determineLabel(task.scheduledDate, referenceDate, false)
-        } : null,
-      }
-    })),
-    upcomingTasks: groupedTasks.upcomingTasks.map(task => ({
-      task,
-      timing: {
-        due: task.dueDate ? {
-          label: determineLabel(task.dueDate, referenceDate, true)
-        } : null,
-        scheduled: task.scheduledDate ? {
-          label: determineLabel(task.scheduledDate, referenceDate, false)
-        } : null,
-      }
-    })),
-    unscheduledTasks: groupedTasks.unscheduledTasks.map(task => ({
-      task,
-      timing: { due: null, scheduled: null }
-    }))
+    todayTasks: groupedTasks.todayTasks.map(task => prepareTaskPresentation(task, referenceDate))
+    // todayTasks: groupedTasks.todayTasks.map(task => ({
+    //   ...task,
+    //   timing: {
+    //     due: task.dueDate ? {
+    //       label: determineLabel(task.dueDate, referenceDate, true)
+    //     } : null,
+    //     scheduled: task.scheduledDate ? {
+    //       label: determineLabel(task.scheduledDate, referenceDate, false)
+    //     } : null,
+    //   }
+    // })),
+    // upcomingTasks: groupedTasks.upcomingTasks.map(task => ({
+    //   ...task,
+    //   timing: {
+    //     due: task.dueDate ? {
+    //       label: determineLabel(task.dueDate, referenceDate, true)
+    //     } : null,
+    //     scheduled: task.scheduledDate ? {
+    //       label: determineLabel(task.scheduledDate, referenceDate, false)
+    //     } : null,
+    //   }
+    // })),
+    // unscheduledTasks: groupedTasks.unscheduledTasks.map(task => ({
+    //   ...task,
+    //   timing: { due: null, scheduled: null }
+    // }))
   };
 }
 

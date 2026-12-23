@@ -81,7 +81,8 @@ function TodayComponent() {
 
   const tasksModel = prepareTodayPresentation(
     groupTasks(
-      tasksQuery.data.map(mapTaskToTodayTaskProjection),
+      tasksQuery.data,
+      // .map(mapTaskToTodayTaskProjection),
       referenceDate,
     ),
     referenceDate,
