@@ -48,9 +48,19 @@ export type TaskPresentationModel = {
   dueDate: CalendarDate | null,
   scheduledDate: CalendarDate | null,
   projectProjection: ProjectProjection | null,
-  assigneeProjection: AssigneeProjection | null
+  assigneeProjection: AssigneeProjection | null,
+  prerequisites: PrerequisiteProjection[] | null
+  timing: TaskTiming
 }
 
+export type TaskTiming = {
+  due: TimingFact | null,
+  scheduled: TimingFact | null
+}
+
+export type TimingFact = {
+  label: string | null
+}
 
 export type TaskCompletionState = {
   blocking:
@@ -68,4 +78,10 @@ export type ProjectProjection = {
 export type AssigneeProjection = {
   memberId: string,
   name: string
+}
+
+export type PrerequisiteProjection = {
+  taskId: string,
+  name: string,
+  isCompleted: boolean
 }

@@ -9,23 +9,9 @@ export type TodayTasksModel = {
 
 export type TodayPresentationModel = {
   date: CalendarDate,
-  todayTasks: TodayTaskPresentationModel[],
-  upcomingTasks: TodayTaskPresentationModel[],
-  unscheduledTasks: TodayTaskPresentationModel[]
-}
-
-export type TodayTaskPresentationModel = {
-  task: TaskPresentationModel,
-  timing: TodayTaskTiming
-}
-
-export type TodayTaskTiming = {
-  due: TimingFact | null,
-  scheduled: TimingFact | null
-}
-
-export type TimingFact = {
-  label: string | null
+  todayTasks: TaskPresentationModel[],
+  upcomingTasks: TaskPresentationModel[],
+  unscheduledTasks: TaskPresentationModel[]
 }
 
 export const TODAY_CATEGORY_ORDER = [

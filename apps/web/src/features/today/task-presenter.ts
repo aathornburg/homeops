@@ -1,7 +1,7 @@
 import type { CalendarDate } from "../../shared/types";
 import type { TodayPresentationModel, TodayTasksModel } from "./types";
 import { calculateDaysBetween, formatShortReadableDate } from "../../shared/calendar-date";
-import type { TaskPresentationModel } from "../tasks/types";
+import type { TaskPresentationModel, TaskModel } from "../tasks/types";
 
 export function prepareTodayPresentation(groupedTasks: TodayTasksModel, referenceDate: CalendarDate): TodayPresentationModel {
   return {
@@ -35,8 +35,18 @@ export function prepareTodayPresentation(groupedTasks: TodayTasksModel, referenc
   };
 }
 
-export function prepareTaskPresentation(tasks: TaskModel): TaskPresentationModel {
-  
+export function prepareTaskPresentation(tasks: TaskModel[], referenceDate: CalendarDate): TaskPresentationModel {
+  return tasks.map(task => ({
+    ...task,
+    timing: {
+      due: task.dueDate ? {
+        label: determineLabel(task.dueDate, referenceDate, true)
+      } : null,
+      scheduled: task.scheduledDate ? {
+        label: determineLabel(task.scheduledDate, referenceDate, false)
+      } : null,
+    }
+  }));
 }
 
 function determineLabel(date: CalendarDate | null, referenceDate: CalendarDate, isDue: boolean): string | null {

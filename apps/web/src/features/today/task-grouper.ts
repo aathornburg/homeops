@@ -1,8 +1,9 @@
 import type { CalendarDate } from "../../shared/types";
-import { type TodayTaskProjection, type TodayTasksModel, type TodayCategory, TODAY_CATEGORY_ORDER } from "./types";
+import { type TodayTasksModel, type TodayCategory, TODAY_CATEGORY_ORDER } from "./types";
 import { add, compareCalendarDates, isAfter, isBefore, isEqual } from "../../shared/calendar-date";
+import { type TaskModel } from '../tasks/types';
 
-export function groupTasks(tasks: TodayTaskProjection[], referenceDate: CalendarDate): TodayTasksModel {
+export function groupTasks(tasks: TaskModel[], referenceDate: CalendarDate): TodayTasksModel {
   const upcomingHorizon = add(referenceDate, 30, 'day');
   const deduplicatedTasks = deduplicate(tasks);
 
@@ -22,9 +23,9 @@ export function groupTasks(tasks: TodayTaskProjection[], referenceDate: Calendar
   };
 }
 
-function deduplicate(tasks: TodayTaskProjection[]): TodayTaskProjection[] {
+function deduplicate(tasks: TaskModel[]): TaskModel[] {
   const seen = new Set();
-  return tasks.filter(task => !seen.has(task.referenceTaskId) && seen.add(task.referenceTaskId));
+  return tasks.filter(task => !seen.has(task.taskId) && seen.add(task.taskId));
 }
 
 function showOnTodayPanel(taskDate: CalendarDate | null, referenceDate: CalendarDate): boolean {
@@ -36,14 +37,14 @@ function showOnUpcomingPanel(taskDate: CalendarDate | null, referenceDate: Calen
   return !!taskDate && isAfter(taskDate, referenceDate, false) && isBefore(taskDate, upcomingHorizon, true);
 }
 
-function sortTodayTasks(todayTasks: TodayTaskProjection[], referenceDate: CalendarDate): TodayTaskProjection[] {
+function sortTodayTasks(todayTasks: TaskModel[], referenceDate: CalendarDate): TaskModel[] {
   return todayTasks.sort((a, b) =>
     compareTodayCategory(a, b, referenceDate) ||
     compareTitles(a, b) ||
     compareIds(a, b));
 }
 
-function sortUpcomingTasks(upcomingTasks: TodayTaskProjection[]): TodayTaskProjection[] {
+function sortUpcomingTasks(upcomingTasks: TaskModel[]): TaskModel[] {
   return upcomingTasks.sort((a, b) =>
     compareCalendarDates(getUpcomingSortDate(a), getUpcomingSortDate(b)) ||
     compareTitles(a, b) ||
@@ -51,14 +52,14 @@ function sortUpcomingTasks(upcomingTasks: TodayTaskProjection[]): TodayTaskProje
   );
 }
 
-function sortUnscheduledTasks(unscheduledTasks: TodayTaskProjection[]): TodayTaskProjection[] {
+function sortUnscheduledTasks(unscheduledTasks: TaskModel[]): TaskModel[] {
   return unscheduledTasks.sort((a, b) =>
     compareTitles(a, b) ||
     compareIds(a, b)
   );
 }
 
-function getUpcomingSortDate(task: TodayTaskProjection): CalendarDate {
+function getUpcomingSortDate(task: TaskModel): CalendarDate {
   // Return earliest date
   if (task.dueDate && task.scheduledDate) {
     return isBefore(
@@ -81,18 +82,18 @@ function getUpcomingSortDate(task: TodayTaskProjection): CalendarDate {
   }
 
   throw new Error(
-    `Upcoming task ${task.referenceTaskId} has no date`
+    `Upcoming task ${task.taskId} has no date`
   );
 }
 
-function compareTodayCategory(a: TodayTaskProjection, b: TodayTaskProjection, referenceDate: CalendarDate): number {
+function compareTodayCategory(a: TaskModel, b: TaskModel, referenceDate: CalendarDate): number {
   const aCategory = determineCategorySortRank(a, referenceDate);
   const bCategory = determineCategorySortRank(b, referenceDate);
 
   return TODAY_CATEGORY_ORDER.indexOf(aCategory) - TODAY_CATEGORY_ORDER.indexOf(bCategory);
 }
 
-function determineCategorySortRank(task: TodayTaskProjection, referenceDate: CalendarDate): TodayCategory {
+function determineCategorySortRank(task: TaskModel, referenceDate: CalendarDate): TodayCategory {
   if (task.dueDate && isBefore(task.dueDate, referenceDate, false)) {
     return 'overdue';
   } else if (task.dueDate && isEqual(task.dueDate, referenceDate)) {
@@ -102,10 +103,10 @@ function determineCategorySortRank(task: TodayTaskProjection, referenceDate: Cal
   return 'planned';
 }
 
-function compareTitles(a: TodayTaskProjection, b: TodayTaskProjection): number {
+function compareTitles(a: TaskModel, b: TaskModel): number {
   return a.title.localeCompare(b.title, undefined, { numeric: true, sensitivity: 'base' });
 }
 
-function compareIds(a: TodayTaskProjection, b: TodayTaskProjection): number {
-  return Number(a.referenceTaskId > b.referenceTaskId) - Number(a.referenceTaskId < b.referenceTaskId);
+function compareIds(a: TaskModel, b: TaskModel): number {
+  return Number(a.taskId > b.taskId) - Number(a.taskId < b.taskId);
 }
