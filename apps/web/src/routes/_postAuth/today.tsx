@@ -1,5 +1,4 @@
 import { createFileRoute, useRouter } from '@tanstack/react-router'
-import type { TodayTaskPresentationModel } from '../../features/today/types';
 import { groupTasks } from '../../features/today/task-grouper';
 import { formatFullReadableDate, parseCalendarDate } from '../../shared/calendar-date';
 import dayjs from 'dayjs';
@@ -10,10 +9,10 @@ import type { CalendarDate } from '../../shared/types';
 import { Button } from '../../shared/ui/button';
 import { useQuery } from '@tanstack/react-query';
 import { incompleteTasksQueryOptions } from '../../features/tasks/task-queries';
-import { mapTaskToTodayTaskProjection } from '../../features/today/task-mapper';
 import { useCompleteTask, useIsCompletingTask } from '../../features/tasks/complete-task';
 import { useHousehold } from '../../features/household/household-context';
 import { useAside } from '../../shared/aside/aside-context';
+import type { TaskPresentationModel } from '../../features/tasks/types';
 
 export const Route = createFileRoute('/_postAuth/today')({
   beforeLoad: () => ({
@@ -217,7 +216,7 @@ function TodayComponent() {
 }
 
 type TodayTaskGroupProps = {
-  tasks: TodayTaskPresentationModel[],
+  tasks: TaskPresentationModel[],
   noTasksMessage: string
   selectedTaskId: string | null;
   onSelect: (taskId: string) => void;
@@ -240,9 +239,9 @@ function TodayTaskGroup({
         {
           tasks.map((task) => (
             <TodayTaskRow
-              key={task.task.referenceTaskId}
+              key={task.taskId}
               task={task}
-              isSelected={selectedTaskId === task.task.referenceTaskId}
+              isSelected={selectedTaskId === task.taskId}
               onSelect={onSelect}
             />
           ))
@@ -257,7 +256,7 @@ function TodayTaskGroup({
 }
 
 type TodayTaskRowProps = {
-  task: TodayTaskPresentationModel,
+  task: TaskPresentationModel,
   isSelected: boolean,
   onSelect: (taskId: string) => void;
 };
@@ -268,23 +267,23 @@ function TodayTaskRow({
   onSelect
 }: TodayTaskRowProps) {
   const { householdId } = useHousehold();
-  const blocking = task.task.taskCompletionState.blocking;
+  const blocking = task.taskCompletionState.blocking;
   const isBlocked = blocking.kind === 'blocked';
   const blockedDescription = isBlocked ? blocking.description?.trim() : null;
-  const canComplete = task.task.taskCompletionState.canComplete;
+  const canComplete = task.taskCompletionState.canComplete;
   const completion = useCompleteTask();
-  const isCompleting = useIsCompletingTask(task.task.referenceTaskId);
+  const isCompleting = useIsCompletingTask(task.taskId);
 
-  async function handleCompleteTask(task: TodayTaskPresentationModel) {
+  async function handleCompleteTask(task: TaskPresentationModel) {
     if (isCompleting || !canComplete || isBlocked) {
       return;
     }
 
     completion.mutate({
       householdId: householdId,
-      taskId: task.task.referenceTaskId,
-      taskTitle: task.task.title,
-      expectedVersion: task.task.version
+      taskId: task.taskId,
+      taskTitle: task.title,
+      expectedVersion: task.version
     });
   }
 
@@ -336,7 +335,7 @@ function TodayTaskRow({
                 color="var(--color-action-primary)"
                 iconColor="var(--color-text-inverse)"
                 disabled={isCompleting}
-                aria-label={`Complete ${task.task.title}`}
+                aria-label={`Complete ${task.title}`}
                 checked={false}
                 onChange={() => handleCompleteTask(task)}
               />
@@ -345,8 +344,8 @@ function TodayTaskRow({
       <button
           type="button"
           disabled={isCompleting}
-          onClick={() => onSelect(task.task.referenceTaskId)}
-          aria-label={`View details for ${task.task.title}`}
+          onClick={() => onSelect(task.taskId)}
+          aria-label={`View details for ${task.title}`}
           className="
             text-left flex flex-col gap-1 md:gap-0 min-w-0
             cursor-pointer
@@ -359,22 +358,22 @@ function TodayTaskRow({
             focus-visible:after:outline-(color:--color-focus-ring)
           "
         >
-        <div className="font-semibold text-(--color-text-primary) wrap-anywhere">{task.task.title}</div>
+        <div className="font-semibold text-(--color-text-primary) wrap-anywhere">{task.title}</div>
         {
-          task.task.projectProjection ? (
+          task.projectProjection ? (
             <div className="text-(color:--color-text-muted) text-sm wrap-anywhere">
-              {task.task.projectProjection!.title}
+              {task.projectProjection!.title}
             </div>
           ) : null
         }
       </button>
       <div className="flex min-w-0 justify-center pr-2 md:p-0">
         {
-          task.task.assigneeProjection ? (
+          task.assigneeProjection ? (
             <div
               role="img"
-              aria-label={`Assigned to ${task.task.assigneeProjection.name}`}
-              title={`Assigned to ${task.task.assigneeProjection.name}`}
+              aria-label={`Assigned to ${task.assigneeProjection.name}`}
+              title={`Assigned to ${task.assigneeProjection.name}`}
               className="
                 grid size-7 md:size-9 shrink-0 self-center place-items-center
                 rounded-full
@@ -385,7 +384,7 @@ function TodayTaskRow({
                 text-sm font-semibold tracking-tight
               "
             >
-              {task.task.assigneeProjection.name.charAt(0).toUpperCase()}
+              {task.assigneeProjection.name.charAt(0).toUpperCase()}
             </div>
           ) : null
         }

@@ -1,7 +1,8 @@
+import type { CalendarDate } from "../../shared/types"
+import type { TaskPresentationModel } from "../tasks/types"
+
 export type ProjectPresentationModel = {
-
-}
-
-export type ProjectTaskPresentationModel = {
-  
+  date: CalendarDate;
+  readyTasks: TaskPresentationModel[];
+  waitingTasks: TaskPresentationModel[];
 }

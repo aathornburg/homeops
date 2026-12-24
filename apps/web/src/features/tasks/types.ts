@@ -40,10 +40,9 @@ export type TaskModel = {
 }
 
 export type TaskPresentationModel = {
-  referenceTaskId: string,
+  taskId: string,
   version: number,
   title: string,
-  destination: RouteDestination,
   taskCompletionState: TaskCompletionState,
   dueDate: CalendarDate | null,
   scheduledDate: CalendarDate | null,

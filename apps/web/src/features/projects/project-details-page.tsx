@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router';
 import { ArrowLeft, ChevronRight, Circle, Folder, FolderCheck, Lock, Plus } from 'lucide-react';
 import { Button } from '../../shared/ui/button';
+import type { TaskPresentationModel } from '../tasks/types';
 
 type ProjectTaskRow = {
   id: string;
@@ -11,8 +12,8 @@ type ProjectTaskRow = {
 
 type ProjectDetailsPageProps = {
   title: string;
-  readyTasks: readonly ProjectTaskRow[];
-  waitingTasks: readonly ProjectTaskRow[];
+  readyTasks: readonly TaskPresentationModel[];
+  waitingTasks: readonly TaskPresentationModel[];
   featuredTaskId?: string;
   allTasksComplete?: boolean;
   onRename?: () => void;
@@ -80,7 +81,7 @@ export function ProjectDetailsPage({
 
 function ProjectTaskGroup({ heading, tasks, waiting = false, featuredTaskId, onOpenTask }: {
   heading: string;
-  tasks: readonly ProjectTaskRow[];
+  tasks: readonly TaskPresentationModel[];
   waiting?: boolean;
   featuredTaskId?: string;
   onOpenTask?: (id: string) => void;
@@ -90,7 +91,7 @@ function ProjectTaskGroup({ heading, tasks, waiting = false, featuredTaskId, onO
       <h3 className="mb-2 mt-0! font-(family-name:--sans)! text-base! font-bold!">{heading}</h3>
       <ul className="m-0 list-none divide-y divide-(--color-border-default) p-0">
         {tasks.map((task) => {
-          const featured = task.id === featuredTaskId;
+          const featured = task.taskId === featuredTaskId;
           const Icon = waiting ? Lock : Circle;
           const rowClass = `flex min-h-15 w-full items-start gap-3 rounded-lg px-3 py-3 text-left sm:items-center sm:px-4 ${
             waiting ? 'bg-(--color-background-panel)' : featured ? 'bg-(--color-selected)' : ''

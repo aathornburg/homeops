@@ -5,12 +5,23 @@ import { projectTasksQueryOptions } from '../../features/tasks/task-queries';
 import { useHousehold } from '../../features/household/household-context';
 import { useQuery } from '@tanstack/react-query';
 import { Loader } from 'lucide-react';
+import type { CalendarDate } from '../../shared/types';
+import dayjs from 'dayjs';
+import { prepareProjectPresentation } from '../../features/projects/project-presenter';
+import { parseCalendarDate } from '../../shared/calendar-date';
 
 export const Route = createFileRoute('/_postAuth/projects_/$projectId')({
-  component: RouteComponent,
+  beforeLoad: () => ({
+    referenceDate: getReferenceDate(),
+  }),
+  component: ProjectDetailComponent,
 });
 
-function RouteComponent() {
+function getReferenceDate(): CalendarDate {
+  return parseCalendarDate(dayjs().format('YYYY-MM-DD'));
+}
+function ProjectDetailComponent() {
+  const { referenceDate } = Route.useRouteContext();
   const { projectId } = Route.useParams();
   const { householdId } = useHousehold();
   const projectDetailsQuery = useQuery(projectDetailsQueryOptions(householdId, projectId));
@@ -26,13 +37,13 @@ function RouteComponent() {
     return <div>Boo!</div>
   }
 
-  const projectsModel = prepareProjectPresentation(tasksQuery.data);
+  const projectTaskModel = prepareProjectPresentation(tasksQuery.data ?? [], referenceDate);
 
   return (
     <ProjectDetailsPage
       title={ projectDetails?.title ?? '' }
-      readyTasks={projectsModel.readyTasks}
-      waitingTasks={projectsModel.waitingTasks}
+      readyTasks={ projectTaskModel.readyTasks }
+      waitingTasks={ projectTaskModel.waitingTasks }
       featuredTaskId="order-vanity"
     />
   );

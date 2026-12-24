@@ -1,32 +1,34 @@
 import type { CalendarDate } from "../../shared/types";
-import type { TaskModel } from "../tasks/types";
-import { prepareTaskPresentation } from "../today/task-presenter";
+import { prepareTaskPresentation } from "../tasks/task-presenter";
+import type { TaskModel, TaskPresentationModel } from "../tasks/types";
+import type { ProjectPresentationModel } from "./types";
 
-export function prepareProjectPresentation(tasks: TaskModel[]) {
-  const preppedTasks = prepareTaskPresentation(tasks);
-  const groupedTasks = groupTasks(tasks);
+export function prepareProjectPresentation(tasks: TaskModel[], referenceDate: CalendarDate): ProjectPresentationModel {
+  const preppedTasks: TaskPresentationModel[] = prepareTaskPresentation(tasks, referenceDate);
+  const projectPageModel: ProjectPresentationModel = {
+    date: referenceDate,
+    ...groupTasks(preppedTasks)
+  };
   
-  // prep tasks
-  // group tasks
-  // return ProjectPresentationModel type
+  return projectPageModel;
 }
 
-function groupTasks(tasks: TaskModel[]): { readyTasks: TaskModel[], waitingTasks: TaskModel[] } {
+function groupTasks(tasks: TaskPresentationModel[]): { readyTasks: TaskPresentationModel[], waitingTasks: TaskPresentationModel[] } {
   return {
     readyTasks: filterReadyTasks(tasks),
     waitingTasks: filterWaitingTasks(tasks)
   }
 }
 
-function filterReadyTasks(tasks: TaskModel[]): TaskModel[] {
-  return tasks.filter((task: TaskModel) =>
-    !!task.prerequisites.length
-    || task.prerequisites.every(prerequisite => prerequisite.isCompleted)  
+function filterReadyTasks(tasks: TaskPresentationModel[]): TaskPresentationModel[] {
+  return tasks.filter((task: TaskPresentationModel) =>
+    !!task.prerequisites?.length
+    || task.prerequisites?.every(prerequisite => prerequisite.isCompleted)  
   );
 }
 
-function filterWaitingTasks(tasks: TaskModel[]): TaskModel[] {
-  return tasks.filter((task: TaskModel) =>
+function filterWaitingTasks(tasks: TaskPresentationModel[]): TaskPresentationModel[] {
+  return tasks.filter((task: TaskPresentationModel) =>
     task.prerequisites?.some(prerequisite => !prerequisite.isCompleted)
   );
 }

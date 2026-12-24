@@ -1,6 +1,29 @@
-export function prepareTaskPresentation(tasks: TaskModel[], referenceDate: CalendarDate): TaskPresentationModel {
-  return tasks.map(task => ({
+import { calculateDaysBetween, formatShortReadableDate } from "../../shared/calendar-date";
+import type { CalendarDate } from "../../shared/types";
+import type { TaskModel, TaskPresentationModel } from "./types";
+
+export function prepareTaskPresentation(tasks: TaskModel[], referenceDate: CalendarDate): TaskPresentationModel[] {
+  return tasks.map(task => mapTask(task, referenceDate));
+}
+
+function mapTask(task: TaskModel, referenceDate: CalendarDate): TaskPresentationModel {
+  return {
     ...task,
+    taskCompletionState: {
+      blocking: task.isBlocked ? {
+        kind: 'blocked',
+        description: task.blockedDescription
+      } : { kind: 'unblocked' },
+      canComplete: task.capabilities.canComplete
+    },
+    projectProjection: task.project ? {
+      id: task.project.projectId,
+      title: task.project.title
+    } : null,
+    assigneeProjection: task.assignee ? {
+      memberId: task.assignee.householdMemberId,
+      name: task.assignee.displayName
+    } : null,
     timing: {
       due: task.dueDate ? {
         label: determineLabel(task.dueDate, referenceDate, true)
@@ -9,7 +32,7 @@ export function prepareTaskPresentation(tasks: TaskModel[], referenceDate: Calen
         label: determineLabel(task.scheduledDate, referenceDate, false)
       } : null,
     }
-  }));
+  };
 }
 
 function determineLabel(date: CalendarDate | null, referenceDate: CalendarDate, isDue: boolean): string | null {
