@@ -43,6 +43,7 @@ export type TaskPresentationModel = {
   taskId: string,
   version: number,
   title: string,
+  instructions: JSONContent | null,
   taskCompletionState: TaskCompletionState,
   dueDate: CalendarDate | null,
   scheduledDate: CalendarDate | null,

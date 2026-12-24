@@ -102,7 +102,7 @@ function ProjectTaskGroup({ heading, tasks, waiting = false, featuredTaskId, onO
               <span className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-4 gap-y-1">
                 <span className="min-w-0">
                   <span className="block font-bold wrap-anywhere text-(--color-text-primary)">{task.title}</span>
-                  {task.note && <span className="block text-sm wrap-anywhere text-(--color-text-secondary)">{task.note}</span>}
+                  {task.instructions && <span className="block text-sm wrap-anywhere text-(--color-text-secondary)">{task.instructions}</span>}
                 </span>
                 {task.timing && <span className="text-sm text-(--color-text-secondary)">{task.timing}</span>}
               </span>
@@ -111,7 +111,7 @@ function ProjectTaskGroup({ heading, tasks, waiting = false, featuredTaskId, onO
           );
 
           return (
-            <li key={task.id} className="py-1">
+            <li key={task.taskId} className="py-1">
               {onOpenTask ? (
                 <button type="button" className={`${rowClass} hover:bg-(--color-surface-hover) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-focus-ring)`} onClick={() => onOpenTask(task.id)}>
                   {row}
