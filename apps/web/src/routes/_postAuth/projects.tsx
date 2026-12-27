@@ -49,14 +49,14 @@ function RouteComponent() {
           ) : (
             <ul aria-label="Household projects" className="m-0 grid list-none grid-cols-1 gap-4 p-0 @min-[32rem]:grid-cols-2 @min-[49rem]:grid-cols-3">
               {projects.data.map((project) => (
-                <li key={project.projectId} className="min-h-32 min-w-0 rounded-xl border border-(--color-border-default) bg-(--color-background-panel) p-5">
-                  <Link to={`/projects/$projectId`} params={{ "projectId": project.projectId }}>
-                    <span className="mb-4 inline-flex size-10 items-center justify-center rounded-lg bg-(--color-surface-raised) text-(--color-text-secondary)">
-                      <Folder size={20} aria-hidden="true" />
-                    </span>
-                    <h2 className="m-0! font-(family-name:--sans)! text-lg! font-bold! wrap-anywhere">{project.title}</h2>
-                  </Link>
-                </li>
+                <Link to={`/projects/$projectId`} params={{ "projectId": project.projectId }} key={project.projectId} className="min-h-32 min-w-0 rounded-xl border border-(--color-border-default) bg-(--color-background-panel) p-5">
+                  <li>
+                      <span className="mb-4 inline-flex size-10 items-center justify-center rounded-lg bg-(--color-surface-raised) text-(--color-text-secondary)">
+                        <Folder size={20} aria-hidden="true" />
+                      </span>
+                      <h2 className="m-0! font-(family-name:--sans)! text-lg! font-bold! wrap-anywhere">{project.title}</h2>
+                  </li>
+                </Link>
               ))}
             </ul>
           )}

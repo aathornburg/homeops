@@ -37,7 +37,7 @@ function ProjectDetailComponent() {
     return <div>Boo!</div>
   }
 
-  const projectTaskModel = prepareProjectPresentation(tasksQuery.data ?? [], referenceDate);
+  const projectTaskModel = prepareProjectPresentation(tasksQuery.data || [], referenceDate);
 
   return (
     <ProjectDetailsPage

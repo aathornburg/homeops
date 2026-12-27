@@ -1,9 +1,9 @@
 import type { CalendarDate } from "../../shared/types";
 import { type TodayTasksModel, type TodayCategory, TODAY_CATEGORY_ORDER } from "./types";
 import { add, compareCalendarDates, isAfter, isBefore, isEqual } from "../../shared/calendar-date";
-import { type TaskModel } from '../tasks/types';
+import { type TaskModel, type TaskPresentationModel } from '../tasks/types';
 
-export function groupTasks(tasks: TaskModel[], referenceDate: CalendarDate): TodayTasksModel {
+export function groupTasks(tasks: TaskPresentationModel[], referenceDate: CalendarDate): TodayTasksModel {
   const upcomingHorizon = add(referenceDate, 30, 'day');
   const deduplicatedTasks = deduplicate(tasks);
 
@@ -23,7 +23,7 @@ export function groupTasks(tasks: TaskModel[], referenceDate: CalendarDate): Tod
   };
 }
 
-function deduplicate(tasks: TaskModel[]): TaskModel[] {
+function deduplicate(tasks: TaskPresentationModel[]): TaskPresentationModel[] {
   const seen = new Set();
   return tasks.filter(task => !seen.has(task.taskId) && seen.add(task.taskId));
 }
@@ -37,14 +37,14 @@ function showOnUpcomingPanel(taskDate: CalendarDate | null, referenceDate: Calen
   return !!taskDate && isAfter(taskDate, referenceDate, false) && isBefore(taskDate, upcomingHorizon, true);
 }
 
-function sortTodayTasks(todayTasks: TaskModel[], referenceDate: CalendarDate): TaskModel[] {
+function sortTodayTasks(todayTasks: TaskPresentationModel[], referenceDate: CalendarDate): TaskPresentationModel[] {
   return todayTasks.sort((a, b) =>
     compareTodayCategory(a, b, referenceDate) ||
     compareTitles(a, b) ||
     compareIds(a, b));
 }
 
-function sortUpcomingTasks(upcomingTasks: TaskModel[]): TaskModel[] {
+function sortUpcomingTasks(upcomingTasks: TaskPresentationModel[]): TaskPresentationModel[] {
   return upcomingTasks.sort((a, b) =>
     compareCalendarDates(getUpcomingSortDate(a), getUpcomingSortDate(b)) ||
     compareTitles(a, b) ||
@@ -52,14 +52,14 @@ function sortUpcomingTasks(upcomingTasks: TaskModel[]): TaskModel[] {
   );
 }
 
-function sortUnscheduledTasks(unscheduledTasks: TaskModel[]): TaskModel[] {
+function sortUnscheduledTasks(unscheduledTasks: TaskPresentationModel[]): TaskPresentationModel[] {
   return unscheduledTasks.sort((a, b) =>
     compareTitles(a, b) ||
     compareIds(a, b)
   );
 }
 
-function getUpcomingSortDate(task: TaskModel): CalendarDate {
+function getUpcomingSortDate(task: TaskPresentationModel): CalendarDate {
   // Return earliest date
   if (task.dueDate && task.scheduledDate) {
     return isBefore(
@@ -86,14 +86,14 @@ function getUpcomingSortDate(task: TaskModel): CalendarDate {
   );
 }
 
-function compareTodayCategory(a: TaskModel, b: TaskModel, referenceDate: CalendarDate): number {
+function compareTodayCategory(a: TaskPresentationModel, b: TaskPresentationModel, referenceDate: CalendarDate): number {
   const aCategory = determineCategorySortRank(a, referenceDate);
   const bCategory = determineCategorySortRank(b, referenceDate);
 
   return TODAY_CATEGORY_ORDER.indexOf(aCategory) - TODAY_CATEGORY_ORDER.indexOf(bCategory);
 }
 
-function determineCategorySortRank(task: TaskModel, referenceDate: CalendarDate): TodayCategory {
+function determineCategorySortRank(task: TaskPresentationModel, referenceDate: CalendarDate): TodayCategory {
   if (task.dueDate && isBefore(task.dueDate, referenceDate, false)) {
     return 'overdue';
   } else if (task.dueDate && isEqual(task.dueDate, referenceDate)) {
@@ -103,10 +103,10 @@ function determineCategorySortRank(task: TaskModel, referenceDate: CalendarDate)
   return 'planned';
 }
 
-function compareTitles(a: TaskModel, b: TaskModel): number {
+function compareTitles(a: TaskPresentationModel, b: TaskPresentationModel): number {
   return a.title.localeCompare(b.title, undefined, { numeric: true, sensitivity: 'base' });
 }
 
-function compareIds(a: TaskModel, b: TaskModel): number {
+function compareIds(a: TaskPresentationModel, b: TaskPresentationModel): number {
   return Number(a.taskId > b.taskId) - Number(a.taskId < b.taskId);
 }

@@ -14,7 +14,7 @@ export function incompleteTasksQueryOptions(householdId: string) {
 
 export function projectTasksQueryOptions(householdId: string, projectId: string) {
   return queryOptions({
-    queryKey: ['households', householdId, 'projects', projectId],
+    queryKey: ['households', householdId, 'projects', projectId, 'tasks'],
     queryFn: async () => {
       const taskDtos = await fetchProjectTasks(householdId, projectId);
       return taskDtos.map(mapTaskApiDtoToTaskModel);

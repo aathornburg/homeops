@@ -2,11 +2,11 @@ import { calculateDaysBetween, formatShortReadableDate } from "../../shared/cale
 import type { CalendarDate } from "../../shared/types";
 import type { TaskModel, TaskPresentationModel } from "./types";
 
-export function prepareTaskPresentation(tasks: TaskModel[], referenceDate: CalendarDate): TaskPresentationModel[] {
-  return tasks.map(task => mapTask(task, referenceDate));
+export function prepareTasksPresentation(tasks: TaskModel[], referenceDate: CalendarDate): TaskPresentationModel[] {
+  return tasks.map(task => prepareTaskPresentation(task, referenceDate));
 }
 
-function mapTask(task: TaskModel, referenceDate: CalendarDate): TaskPresentationModel {
+export function prepareTaskPresentation(task: TaskModel, referenceDate: CalendarDate): TaskPresentationModel {
   return {
     ...task,
     taskCompletionState: {

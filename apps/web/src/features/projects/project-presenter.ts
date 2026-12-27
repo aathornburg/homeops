@@ -1,10 +1,10 @@
 import type { CalendarDate } from "../../shared/types";
-import { prepareTaskPresentation } from "../tasks/task-presenter";
+import { prepareTaskPresentation, prepareTasksPresentation } from "../tasks/task-presenter";
 import type { TaskModel, TaskPresentationModel } from "../tasks/types";
 import type { ProjectPresentationModel } from "./types";
 
 export function prepareProjectPresentation(tasks: TaskModel[], referenceDate: CalendarDate): ProjectPresentationModel {
-  const preppedTasks: TaskPresentationModel[] = prepareTaskPresentation(tasks, referenceDate);
+  const preppedTasks: TaskPresentationModel[] = prepareTasksPresentation(tasks, referenceDate);
   const projectPageModel: ProjectPresentationModel = {
     date: referenceDate,
     ...groupTasks(preppedTasks)

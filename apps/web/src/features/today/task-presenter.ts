@@ -1,75 +1,14 @@
 import type { CalendarDate } from "../../shared/types";
-import type { TodayPresentationModel, TodayTasksModel } from "./types";
-import { calculateDaysBetween, formatShortReadableDate } from "../../shared/calendar-date";
+import type { TodayPresentationModel } from "./types";
 import type { TaskPresentationModel, TaskModel } from "../tasks/types";
+import { prepareTasksPresentation } from "../tasks/task-presenter";
+import { groupTasks } from "./task-grouper";
 
-export function prepareTodayPresentation(groupedTasks: TodayTasksModel, referenceDate: CalendarDate): TodayPresentationModel {
-  // Prep tasks
-  // Group tasks
+export function prepareTodayPresentation(tasks: TaskModel[], referenceDate: CalendarDate): TodayPresentationModel {
+  const preppedTasks: TaskPresentationModel[] = prepareTasksPresentation(tasks, referenceDate);
+
   return {
     date: referenceDate,
-    todayTasks: groupedTasks.todayTasks.map(task => prepareTaskPresentation(task, referenceDate))
-    // todayTasks: groupedTasks.todayTasks.map(task => ({
-    //   ...task,
-    //   timing: {
-    //     due: task.dueDate ? {
-    //       label: determineLabel(task.dueDate, referenceDate, true)
-    //     } : null,
-    //     scheduled: task.scheduledDate ? {
-    //       label: determineLabel(task.scheduledDate, referenceDate, false)
-    //     } : null,
-    //   }
-    // })),
-    // upcomingTasks: groupedTasks.upcomingTasks.map(task => ({
-    //   ...task,
-    //   timing: {
-    //     due: task.dueDate ? {
-    //       label: determineLabel(task.dueDate, referenceDate, true)
-    //     } : null,
-    //     scheduled: task.scheduledDate ? {
-    //       label: determineLabel(task.scheduledDate, referenceDate, false)
-    //     } : null,
-    //   }
-    // })),
-    // unscheduledTasks: groupedTasks.unscheduledTasks.map(task => ({
-    //   ...task,
-    //   timing: { due: null, scheduled: null }
-    // }))
+    ...groupTasks(preppedTasks, referenceDate)
   };
-}
-
-export function prepareTaskPresentation(tasks: TaskModel[], referenceDate: CalendarDate): TaskPresentationModel {
-  return tasks.map(task => ({
-    ...task,
-    timing: {
-      due: task.dueDate ? {
-        label: determineLabel(task.dueDate, referenceDate, true)
-      } : null,
-      scheduled: task.scheduledDate ? {
-        label: determineLabel(task.scheduledDate, referenceDate, false)
-      } : null,
-    }
-  }));
-}
-
-function determineLabel(date: CalendarDate | null, referenceDate: CalendarDate, isDue: boolean): string | null {
-  if (!date) {
-    return null;
-  }
-
-  const daysBetween = calculateDaysBetween(referenceDate, date);
-  const isOverdue = isDue && daysBetween < 0;
-  let dateText;
-
-  if (daysBetween === -1) {
-    dateText = 'Yesterday';
-  } else if (daysBetween === 0) {
-    dateText = 'Today';
-  } else if (daysBetween === 1) {
-    dateText = 'Tomorrow';
-  } else {
-    dateText = formatShortReadableDate(date);
-  }
-
-  return `${isDue ? 'Due' : 'Planned'} ${dateText} ${isOverdue ? '(Overdue)' : ''}`.trim();
 }

@@ -78,14 +78,7 @@ function TodayComponent() {
     />;
   }
 
-  const tasksModel = prepareTodayPresentation(
-    groupTasks(
-      tasksQuery.data,
-      // .map(mapTaskToTodayTaskProjection),
-      referenceDate,
-    ),
-    referenceDate,
-  );
+  const tasksModel = prepareTodayPresentation(tasksQuery.data, referenceDate);
 
   return (
     <TodayPageShell referenceDate={tasksModel.date}>
