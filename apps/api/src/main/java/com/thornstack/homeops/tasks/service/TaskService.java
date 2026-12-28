@@ -69,7 +69,7 @@ public class TaskService {
         List<TaskWithPrerequisiteProjection> tasks = taskRepository.findTasks(householdId, status, archived,  projectId);
         Map<UUID, List<TaskPrerequisiteResponse>> prerequisiteMap = generatePrerequisiteMap(tasks);
         Set<TaskEntity> deduplicatedTasks = tasks.stream()
-                .map(taskWithPrerequisiteProjection -> taskWithPrerequisiteProjection.getTask())
+                .map(TaskWithPrerequisiteProjection::getTask)
                 .collect(Collectors.toSet());
 
         return deduplicatedTasks.stream()
@@ -264,9 +264,7 @@ public class TaskService {
             );
         }
 
-        boolean canComplete =
-                task.canComplete()
-                && prerequisites.stream().allMatch(TaskPrerequisiteResponse::isCompleted);
+        boolean canComplete = determineTaskCanComplete(task, prerequisites);
 
         JsonNode instructions = task.getInstructions() == null
                 ? null
@@ -290,5 +288,10 @@ public class TaskService {
                 new TaskCapabilitiesResponse(canComplete),
                 instructions
         );
+    }
+
+    public boolean determineTaskCanComplete(TaskEntity task, List<TaskPrerequisiteResponse> prerequisites) {
+        return task.canComplete()
+                && prerequisites.stream().allMatch(TaskPrerequisiteResponse::isCompleted);
     }
 }
