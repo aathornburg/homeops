@@ -41,6 +41,8 @@ public class TaskValidatorService {
         }
     }
 
+    public void validateCompletable(TaskEntity task, List<>)
+
     public void validateAssignee(UUID assigneeId, UUID householdId) {
         if (assigneeId != null) {
             memberRepository

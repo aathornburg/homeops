@@ -49,21 +49,12 @@ public class TaskService {
             UUID householdId,
             UUID taskId
     ) {
-        TaskEntity task = retrieveTask(householdId, taskId);
-        return toResponse(task, householdId);
+        return retrieveTask(householdId, taskId);
     }
 
-    public TaskEntity retrieveTask(UUID householdId, UUID taskId) {
-        return taskRepository
-                .findByTaskIdAndHouseholdId(taskId, householdId)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Task not found"
-                ));
-    }
-
-    public TaskWithPrerequisiteProjection retrieveTaskWithPrerequisites(UUID householdId, UUID taskId) {
-        
+    public TaskResponse retrieveTask(UUID householdId, UUID taskId) {
+        List<TaskWithPrerequisiteProjection> taskWithPrerequisites = taskRepository.findTask(householdId, taskId);
+        return convertTaskProjectionQuery(taskWithPrerequisites, householdId).getFirst();
     }
 
     @Transactional(readOnly = true)
@@ -73,7 +64,11 @@ public class TaskService {
             Boolean archived,
             UUID projectId
     ) {
-        List<TaskWithPrerequisiteProjection> tasks = taskRepository.findTasks(householdId, status, archived,  projectId);
+        List<TaskWithPrerequisiteProjection> tasks = taskRepository.findTasks(householdId, status, archived, projectId);
+        return convertTaskProjectionQuery(tasks, householdId);
+    }
+
+    private List<TaskResponse> convertTaskProjectionQuery(List<TaskWithPrerequisiteProjection> tasks, UUID householdId) {
         Map<UUID, List<TaskPrerequisiteResponse>> prerequisiteMap = generatePrerequisiteMap(tasks);
         Set<TaskEntity> deduplicatedTasks = tasks.stream()
                 .map(TaskWithPrerequisiteProjection::getTask)
@@ -134,9 +129,10 @@ public class TaskService {
             UUID taskId,
             CompleteTaskRequest completeTaskRequest
     ) {
-        TaskEntity task = retrieveTask(householdId, taskId);
+        TaskWithPrerequisiteProjection task = retrieveTaskWithPrerequisites(householdId, taskId);
 
-        taskValidator.validateVersion(task.getVersion(), completeTaskRequest.expectedVersion());
+        taskValidator.validateVersion(task.getTask().getVersion(), completeTaskRequest.expectedVersion());
+        taskValidator.validateCompletable(task.getTask(), task.getPrerequisite());
 
         if (!task.canComplete()) {
             throw new ResponseStatusException(
@@ -145,10 +141,10 @@ public class TaskService {
             );
         }
 
-        task.complete(Instant.now());
+        task.getTask().complete(Instant.now());
 
         taskRepository.flush();
-        return toResponse(task, householdId);
+        return toResponse(task.getTask(), householdId);
     }
 
     @Transactional

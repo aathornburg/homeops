@@ -37,6 +37,29 @@ public interface TaskRepository extends JpaRepository<TaskEntity, UUID> {
             on td.id.dependentTaskId = t.taskId
         left join TaskEntity p
             on p.taskId = td.id.prerequisiteTaskId
+    where t.taskId = :taskId
+    """)
+    List<TaskWithPrerequisiteProjection> findTask(
+            @Param("householdId") UUID householdId,
+            @Param("taskId") UUID taskId
+    );
+
+    @Query("""
+    select
+        t as task,
+        new com.thornstack.homeops.tasks.api.TaskPrerequisiteResponse(
+            p.taskId,
+            p.title,
+            case
+                when p.status = com.thornstack.homeops.tasks.api.TaskStatus.COMPLETED then true
+                else false
+            end
+        ) as prerequisite
+    from TaskEntity t
+        left join TaskDependencyEntity td
+            on td.id.dependentTaskId = t.taskId
+        left join TaskEntity p
+            on p.taskId = td.id.prerequisiteTaskId
     where t.householdId = :householdId
       and (:status is null or t.status = :status)
       and (
