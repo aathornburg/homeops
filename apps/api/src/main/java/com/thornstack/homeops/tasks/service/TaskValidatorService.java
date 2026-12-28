@@ -32,17 +32,13 @@ public class TaskValidatorService {
         this.taskRepository = taskRepository;
     }
 
-    public TaskEntity validateTask(UUID householdId, UUID taskId) {
-        if (householdId == null || taskId == null) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Household and Task IDs are required");
+    public void validateVersion(long taskVersion, long expectedVersion) {
+        if ((taskVersion != expectedVersion)) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Task has changed. Refresh and try again."
+            );
         }
-
-        return taskRepository
-                .findByTaskIdAndHouseholdId(taskId, householdId)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Task not found"
-                ));
     }
 
     public void validateAssignee(UUID assigneeId, UUID householdId) {

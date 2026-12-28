@@ -49,14 +49,21 @@ public class TaskService {
             UUID householdId,
             UUID taskId
     ) {
-        TaskEntity task = taskRepository
+        TaskEntity task = retrieveTask(householdId, taskId);
+        return toResponse(task, householdId);
+    }
+
+    public TaskEntity retrieveTask(UUID householdId, UUID taskId) {
+        return taskRepository
                 .findByTaskIdAndHouseholdId(taskId, householdId)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
                         "Task not found"
                 ));
+    }
 
-        return toResponse(task, householdId);
+    public TaskWithPrerequisiteProjection retrieveTaskWithPrerequisites(UUID householdId, UUID taskId) {
+        
     }
 
     @Transactional(readOnly = true)
@@ -127,14 +134,9 @@ public class TaskService {
             UUID taskId,
             CompleteTaskRequest completeTaskRequest
     ) {
-        TaskEntity task = taskValidator.validateTask(householdId, taskId);
+        TaskEntity task = retrieveTask(householdId, taskId);
 
-        if ((task.getVersion() != completeTaskRequest.expectedVersion())) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "Task has changed. Refresh and try again."
-            );
-        }
+        taskValidator.validateVersion(task.getVersion(), completeTaskRequest.expectedVersion());
 
         if (!task.canComplete()) {
             throw new ResponseStatusException(
@@ -155,19 +157,9 @@ public class TaskService {
             UUID taskId,
             UpdateTaskRequest request
     ) {
-        TaskEntity task = taskRepository
-                .findByTaskIdAndHouseholdId(taskId, householdId)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Task not found"
-                ));
+        TaskEntity task = retrieveTask(householdId, taskId);
 
-        if (task.getVersion() != request.expectedVersion()) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "Task has changed. Refresh and try again."
-            );
-        }
+        taskValidator.validateVersion(task.getVersion(), request.expectedVersion());
 
         taskValidator.validateAssignee(request.assigneeId(), householdId);
         taskValidator.validateProject(request.projectId(), householdId);
@@ -188,14 +180,9 @@ public class TaskService {
 
     @Transactional
     public TaskResponse undoCompleteTask(UUID householdId, UUID taskId, UndoCompleteTaskRequest undoCompleteTaskRequest) {
-        TaskEntity task = taskValidator.validateTask(householdId, taskId);
+        TaskEntity task = retrieveTask(householdId, taskId);
 
-        if (task.getVersion() != undoCompleteTaskRequest.expectedVersion()) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "Task has changed. Refresh and try again."
-            );
-        }
+        taskValidator.validateVersion(task.getVersion(), undoCompleteTaskRequest.expectedVersion());
 
         if (!task.canUndoComplete()) {
             throw new ResponseStatusException(
@@ -211,7 +198,7 @@ public class TaskService {
 
     public void deleteTask(UUID householdId, UUID taskId) {
         householdValidator.validateHousehold(householdId);
-        TaskEntity task = taskValidator.validateTask(householdId, taskId);
+        TaskEntity task = retrieveTask(householdId, taskId);
 
         taskRepository.delete(task);
     }
