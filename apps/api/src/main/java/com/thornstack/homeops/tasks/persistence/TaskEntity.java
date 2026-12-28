@@ -171,12 +171,6 @@ public class TaskEntity {
         this.instructions = instructions;
     }
 
-    public boolean canUndoComplete() {
-        return status == TaskStatus.COMPLETED
-                && completedAt != null
-                && archivedAt == null;
-    }
-
     public void undoComplete() {
         this.status = TaskStatus.OPEN;
         this.completedAt = null;

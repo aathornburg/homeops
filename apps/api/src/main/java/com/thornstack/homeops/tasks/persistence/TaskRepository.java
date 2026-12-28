@@ -37,7 +37,8 @@ public interface TaskRepository extends JpaRepository<TaskEntity, UUID> {
             on td.id.dependentTaskId = t.taskId
         left join TaskEntity p
             on p.taskId = td.id.prerequisiteTaskId
-    where t.taskId = :taskId
+    where t.householdId = :householdId
+        and t.taskId = :taskId
     """)
     List<TaskWithPrerequisiteProjection> findTask(
             @Param("householdId") UUID householdId,

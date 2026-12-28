@@ -3,6 +3,7 @@ package com.thornstack.homeops.tasks.service;
 import com.thornstack.homeops.households.persistence.HouseholdMemberRepository;
 import com.thornstack.homeops.households.persistence.HouseholdRepository;
 import com.thornstack.homeops.projects.persistence.ProjectRepository;
+import com.thornstack.homeops.tasks.api.TaskPrerequisiteResponse;
 import com.thornstack.homeops.tasks.persistence.TaskEntity;
 import com.thornstack.homeops.tasks.persistence.TaskRepository;
 import org.springframework.http.HttpStatus;
@@ -10,26 +11,28 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 import tools.jackson.databind.JsonNode;
 
+import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
 public class TaskValidatorService {
 
-    private HouseholdMemberRepository memberRepository;
-    private ProjectRepository projectRepository;
-    private HouseholdRepository householdRepository;
-    private TaskRepository taskRepository;
+    private final HouseholdMemberRepository memberRepository;
+    private final ProjectRepository projectRepository;
 
     public TaskValidatorService(
             HouseholdMemberRepository memberRepository,
-            ProjectRepository projectRepository,
-            HouseholdRepository householdRepository,
-            TaskRepository taskRepository
+            ProjectRepository projectRepository
     ) {
         this.memberRepository = memberRepository;
         this.projectRepository = projectRepository;
-        this.householdRepository = householdRepository;
-        this.taskRepository = taskRepository;
+    }
+
+    public void validateTaskExists(Optional<TaskWithPrerequisites> task) {
+        if (!task.isPresent()) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Task Not Found");
+        }
     }
 
     public void validateVersion(long taskVersion, long expectedVersion) {
@@ -41,7 +44,23 @@ public class TaskValidatorService {
         }
     }
 
-    public void validateCompletable(TaskEntity task, List<>)
+    public void validateCompletable(TaskWithPrerequisites taskWithPrerequisites) {
+        if (!taskWithPrerequisites.canComplete()) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "This task cannot be completed in its current state."
+            );
+        }
+    }
+
+    public void validateNotCompletable(TaskWithPrerequisites taskWithPrerequisites) {
+        if (!taskWithPrerequisites.canUndoComplete()) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "This task cannot have its completion undone in its current state."
+            );
+        }
+    }
 
     public void validateAssignee(UUID assigneeId, UUID householdId) {
         if (assigneeId != null) {

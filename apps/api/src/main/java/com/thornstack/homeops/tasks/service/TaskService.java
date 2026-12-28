@@ -49,12 +49,18 @@ public class TaskService {
             UUID householdId,
             UUID taskId
     ) {
-        return retrieveTask(householdId, taskId);
+        TaskWithPrerequisites task = retrieveTask(householdId, taskId);
+        return toResponse(task, householdId);
     }
 
-    public TaskResponse retrieveTask(UUID householdId, UUID taskId) {
-        List<TaskWithPrerequisiteProjection> taskWithPrerequisites = taskRepository.findTask(householdId, taskId);
-        return convertTaskProjectionQuery(taskWithPrerequisites, householdId).getFirst();
+    public TaskWithPrerequisites retrieveTask(UUID householdId, UUID taskId) {
+        List<TaskWithPrerequisiteProjection> taskDetails = taskRepository.findTask(householdId, taskId);
+        Optional<TaskWithPrerequisites> task = convertTaskProjectionQuery(taskDetails, householdId)
+                .stream()
+                .findFirst();
+
+        taskValidator.validateTaskExists(task);
+        return task.get();
     }
 
     @Transactional(readOnly = true)
@@ -65,20 +71,9 @@ public class TaskService {
             UUID projectId
     ) {
         List<TaskWithPrerequisiteProjection> tasks = taskRepository.findTasks(householdId, status, archived, projectId);
-        return convertTaskProjectionQuery(tasks, householdId);
-    }
+        List<TaskWithPrerequisites> tasksWithPrerequisites = convertTaskProjectionQuery(tasks, householdId);
 
-    private List<TaskResponse> convertTaskProjectionQuery(List<TaskWithPrerequisiteProjection> tasks, UUID householdId) {
-        Map<UUID, List<TaskPrerequisiteResponse>> prerequisiteMap = generatePrerequisiteMap(tasks);
-        Set<TaskEntity> deduplicatedTasks = tasks.stream()
-                .map(TaskWithPrerequisiteProjection::getTask)
-                .collect(Collectors.toSet());
-
-        return deduplicatedTasks.stream()
-                .map(task ->
-                        toResponse(task, householdId, prerequisiteMap.get(task.getTaskId()))
-                )
-                .toList();
+        return convertTasksToResponse(tasksWithPrerequisites, householdId);
     }
 
     private Map<UUID, List<TaskPrerequisiteResponse>> generatePrerequisiteMap(List<TaskWithPrerequisiteProjection> tasks) {
@@ -129,22 +124,15 @@ public class TaskService {
             UUID taskId,
             CompleteTaskRequest completeTaskRequest
     ) {
-        TaskWithPrerequisiteProjection task = retrieveTaskWithPrerequisites(householdId, taskId);
+        TaskWithPrerequisites task = retrieveTask(householdId, taskId);
 
-        taskValidator.validateVersion(task.getTask().getVersion(), completeTaskRequest.expectedVersion());
-        taskValidator.validateCompletable(task.getTask(), task.getPrerequisite());
+        taskValidator.validateVersion(task.task().getVersion(), completeTaskRequest.expectedVersion());
+        taskValidator.validateCompletable(task);
 
-        if (!task.canComplete()) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "This task cannot be completed in its current state."
-            );
-        }
-
-        task.getTask().complete(Instant.now());
+        task.task().complete(Instant.now());
 
         taskRepository.flush();
-        return toResponse(task.getTask(), householdId);
+        return toResponse(task, householdId);
     }
 
     @Transactional
@@ -153,15 +141,14 @@ public class TaskService {
             UUID taskId,
             UpdateTaskRequest request
     ) {
-        TaskEntity task = retrieveTask(householdId, taskId);
+        TaskWithPrerequisites task = retrieveTask(householdId, taskId);
 
-        taskValidator.validateVersion(task.getVersion(), request.expectedVersion());
-
+        taskValidator.validateVersion(task.task().getVersion(), request.expectedVersion());
         taskValidator.validateAssignee(request.assigneeId(), householdId);
         taskValidator.validateProject(request.projectId(), householdId);
         taskValidator.validateInstructions(request.instructions());
 
-        task.updateDetails(
+        task.task().updateDetails(
                 request.title().strip(),
                 request.assigneeId(),
                 request.projectId(),
@@ -176,41 +163,60 @@ public class TaskService {
 
     @Transactional
     public TaskResponse undoCompleteTask(UUID householdId, UUID taskId, UndoCompleteTaskRequest undoCompleteTaskRequest) {
-        TaskEntity task = retrieveTask(householdId, taskId);
+        TaskWithPrerequisites task = retrieveTask(householdId, taskId);
 
-        taskValidator.validateVersion(task.getVersion(), undoCompleteTaskRequest.expectedVersion());
+        taskValidator.validateVersion(task.task().getVersion(), undoCompleteTaskRequest.expectedVersion());
+        taskValidator.validateNotCompletable(task);
 
-        if (!task.canUndoComplete()) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "This task cannot have its completion undone in its current state."
-            );
-        }
-
-        task.undoComplete();
+        task.task().undoComplete();
         taskRepository.flush();
         return toResponse(task, householdId);
     }
 
     public void deleteTask(UUID householdId, UUID taskId) {
         householdValidator.validateHousehold(householdId);
-        TaskEntity task = retrieveTask(householdId, taskId);
+        TaskWithPrerequisites task = retrieveTask(householdId, taskId);
 
-        taskRepository.delete(task);
+        taskRepository.delete(task.task());
+    }
+
+    private List<TaskWithPrerequisites> convertTaskProjectionQuery(List<TaskWithPrerequisiteProjection> tasks, UUID householdId) {
+        Map<UUID, List<TaskPrerequisiteResponse>> prerequisiteMap = generatePrerequisiteMap(tasks);
+        Set<TaskEntity> deduplicatedTasks = tasks.stream()
+                .map(TaskWithPrerequisiteProjection::getTask)
+                .collect(Collectors.toSet());
+
+        return deduplicatedTasks.stream()
+                .map(task ->
+                        new TaskWithPrerequisites(task, prerequisiteMap.get(task.getTaskId()))
+                )
+                .toList();
+    }
+
+    private List<TaskResponse> convertTasksToResponse(List<TaskWithPrerequisites> tasksWithPrerequisites, UUID householdId) {
+        return tasksWithPrerequisites.stream()
+                .map(task -> toResponse(task, householdId))
+                .collect(Collectors.toList());
     }
 
     private TaskResponse toResponse(
             TaskEntity task,
             UUID householdId
     ) {
-        return toResponse(task, householdId, new ArrayList<>());
+        TaskWithPrerequisites taskWithPrerequisites = new TaskWithPrerequisites(
+                task,
+                new ArrayList<>()
+        );
+
+        return toResponse(taskWithPrerequisites, householdId);
     }
 
     private TaskResponse toResponse(
-            TaskEntity task,
-            UUID householdId,
-            List<TaskPrerequisiteResponse> prerequisites
+            TaskWithPrerequisites taskWithPrerequisites,
+            UUID householdId
     ) {
+        TaskEntity task = taskWithPrerequisites.task();
+        List<TaskPrerequisiteResponse> prerequisites = taskWithPrerequisites.prerequisites();
         TaskAssigneeResponse assignee = null;
 
         if (task.getAssigneeId() != null) {
@@ -247,8 +253,6 @@ public class TaskService {
             );
         }
 
-        boolean canComplete = determineTaskCanComplete(task, prerequisites);
-
         JsonNode instructions = task.getInstructions() == null
                 ? null
                 : objectMapper.readTree(task.getInstructions());
@@ -268,13 +272,8 @@ public class TaskService {
                 task.getCompletedAt(),
                 task.getArchivedAt(),
                 task.getCancelledAt(),
-                new TaskCapabilitiesResponse(canComplete),
+                new TaskCapabilitiesResponse(taskWithPrerequisites.canComplete()),
                 instructions
         );
-    }
-
-    public boolean determineTaskCanComplete(TaskEntity task, List<TaskPrerequisiteResponse> prerequisites) {
-        return task.canComplete()
-                && prerequisites.stream().allMatch(TaskPrerequisiteResponse::isCompleted);
     }
 }
