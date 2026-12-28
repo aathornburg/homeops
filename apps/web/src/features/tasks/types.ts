@@ -7,7 +7,7 @@ export type TaskModel = {
   title: string
   instructions: JSONContent | null
 
-  status: 'open' | 'completed' | 'cancelled'
+  status: TaskStatus,
   completedAt: string | null
   cancelledAt: string | null
   archivedAt: string | null
@@ -34,22 +34,25 @@ export type TaskModel = {
 
   prerequisites: {
     taskId: string,
-    name: string,
+    title: string,
     isCompleted: boolean
   }[]
 }
+
+export type TaskStatus = 'open' | 'completed' | 'cancelled';
 
 export type TaskPresentationModel = {
   taskId: string,
   version: number,
   title: string,
   instructions: JSONContent | null,
+  status: TaskStatus,
   taskCompletionState: TaskCompletionState,
   dueDate: CalendarDate | null,
   scheduledDate: CalendarDate | null,
   projectProjection: ProjectProjection | null,
   assigneeProjection: AssigneeProjection | null,
-  prerequisites: PrerequisiteProjection[] | null
+  prerequisites: PrerequisiteProjection[]
   timing: TaskTiming
 }
 
@@ -82,6 +85,6 @@ export type AssigneeProjection = {
 
 export type PrerequisiteProjection = {
   taskId: string,
-  name: string,
+  title: string,
   isCompleted: boolean
 }

@@ -36,7 +36,7 @@ export type TaskApiDto = {
 
 export type TaskPrerequisiteApiDto = {
   taskId: string
-  name: string
+  title: string
   isCompleted: boolean
 }
 

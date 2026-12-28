@@ -1,6 +1,6 @@
 import type { CalendarDate } from "../../shared/types";
-import { prepareTaskPresentation, prepareTasksPresentation } from "../tasks/task-presenter";
-import type { TaskModel, TaskPresentationModel } from "../tasks/types";
+import { prepareTasksPresentation } from "../tasks/task-presenter";
+import type { TaskModel, TaskPresentationModel, TaskCompletionState } from "../tasks/types";
 import type { ProjectPresentationModel } from "./types";
 
 export function prepareProjectPresentation(tasks: TaskModel[], referenceDate: CalendarDate): ProjectPresentationModel {
@@ -13,22 +13,28 @@ export function prepareProjectPresentation(tasks: TaskModel[], referenceDate: Ca
   return projectPageModel;
 }
 
-function groupTasks(tasks: TaskPresentationModel[]): { readyTasks: TaskPresentationModel[], waitingTasks: TaskPresentationModel[] } {
+function groupTasks(tasks: TaskPresentationModel[]): { readyTasks: TaskPresentationModel[], waitingTasks: TaskPresentationModel[], completedTasks: TaskPresentationModel[] } {
   return {
     readyTasks: filterReadyTasks(tasks),
-    waitingTasks: filterWaitingTasks(tasks)
+    waitingTasks: filterWaitingTasks(tasks),
+    completedTasks: filterCompletedTasks(tasks)
   }
 }
 
 function filterReadyTasks(tasks: TaskPresentationModel[]): TaskPresentationModel[] {
   return tasks.filter((task: TaskPresentationModel) =>
-    !!task.prerequisites?.length
-    || task.prerequisites?.every(prerequisite => prerequisite.isCompleted)  
+    task.status === 'open'
+    && task.prerequisites?.every(prerequisite => prerequisite.isCompleted)  
   );
 }
 
 function filterWaitingTasks(tasks: TaskPresentationModel[]): TaskPresentationModel[] {
   return tasks.filter((task: TaskPresentationModel) =>
-    task.prerequisites?.some(prerequisite => !prerequisite.isCompleted)
+    task.status === 'open'
+    && task.prerequisites?.some(prerequisite => !prerequisite.isCompleted)
   );
+}
+
+function filterCompletedTasks(tasks: TaskPresentationModel[]): TaskPresentationModel[] {
+  return tasks.filter((task: TaskPresentationModel) => task.status === 'completed');
 }

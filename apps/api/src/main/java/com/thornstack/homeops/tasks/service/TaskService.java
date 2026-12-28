@@ -15,10 +15,8 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 import java.time.Instant;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
+import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 public class TaskService {
@@ -68,35 +66,35 @@ public class TaskService {
             Boolean archived,
             UUID projectId
     ) {
-        return collapsePrerequisites(
-                taskRepository.findTasks(householdId, status, archived,  projectId),
-                householdId
-        );
+        List<TaskWithPrerequisiteProjection> tasks = taskRepository.findTasks(householdId, status, archived,  projectId);
+        Map<UUID, List<TaskPrerequisiteResponse>> prerequisiteMap = generatePrerequisiteMap(tasks);
+        Set<TaskEntity> deduplicatedTasks = tasks.stream()
+                .map(taskWithPrerequisiteProjection -> taskWithPrerequisiteProjection.getTask())
+                .collect(Collectors.toSet());
+
+        return deduplicatedTasks.stream()
+                .map(task ->
+                        toResponse(task, householdId, prerequisiteMap.get(task.getTaskId()))
+                )
+                .toList();
     }
 
-    private List<TaskResponse> collapsePrerequisites(List<TaskWithPrerequisiteProjection> tasks, UUID householdId) {
-        List<TaskResponse> taskResponses = new ArrayList<>();
+    private Map<UUID, List<TaskPrerequisiteResponse>> generatePrerequisiteMap(List<TaskWithPrerequisiteProjection> tasks) {
+        Map<UUID, List<TaskPrerequisiteResponse>> prerequisiteMap = new HashMap<>();
 
         for (TaskWithPrerequisiteProjection task : tasks) {
-            TaskResponse taskResponse = taskResponses.stream()
-                    .filter(response ->
-                            response.taskId()
-                                    .equals(task.getTask().getTaskId().toString()))
-                    .findFirst()
-                    .orElseGet(() -> {
-                        TaskResponse newTaskResponse = toResponse(task.getTask(), householdId);
-                        taskResponses.add(newTaskResponse);
-                        return newTaskResponse;
-                    });
-
             TaskPrerequisiteResponse taskPrerequisiteResponse = task.getPrerequisite();
 
+            if (!prerequisiteMap.containsKey(task.getTask().getTaskId())) {
+                prerequisiteMap.put(task.getTask().getTaskId(), new ArrayList<>());
+            }
+
             if (taskPrerequisiteResponse != null && taskPrerequisiteResponse.taskId() != null) {
-                taskResponse.prerequisites().add(taskPrerequisiteResponse);
+                prerequisiteMap.get(task.getTask().getTaskId()).add(taskPrerequisiteResponse);
             }
         }
 
-        return taskResponses;
+        return prerequisiteMap;
     }
 
     @Transactional
@@ -222,6 +220,14 @@ public class TaskService {
             TaskEntity task,
             UUID householdId
     ) {
+        return toResponse(task, householdId, new ArrayList<>());
+    }
+
+    private TaskResponse toResponse(
+            TaskEntity task,
+            UUID householdId,
+            List<TaskPrerequisiteResponse> prerequisites
+    ) {
         TaskAssigneeResponse assignee = null;
 
         if (task.getAssigneeId() != null) {
@@ -258,11 +264,13 @@ public class TaskService {
             );
         }
 
+        boolean canComplete =
+                task.canComplete()
+                && prerequisites.stream().allMatch(TaskPrerequisiteResponse::isCompleted);
+
         JsonNode instructions = task.getInstructions() == null
                 ? null
                 : objectMapper.readTree(task.getInstructions());
-
-        TaskPrerequisiteResponse prerequisite = null;
 
         return new TaskResponse(
                 task.getTaskId().toString(),
@@ -272,14 +280,14 @@ public class TaskService {
                 assignee,
                 project,
                 task.isBlocked(),
-                new ArrayList<>(),
+                prerequisites,
                 task.getBlockedDescription(),
                 task.getDueDate(),
                 task.getScheduledDate(),
                 task.getCompletedAt(),
                 task.getArchivedAt(),
                 task.getCancelledAt(),
-                new TaskCapabilitiesResponse(task.canComplete()),
+                new TaskCapabilitiesResponse(canComplete),
                 instructions
         );
     }

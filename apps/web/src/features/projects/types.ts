@@ -5,4 +5,5 @@ export type ProjectPresentationModel = {
   date: CalendarDate;
   readyTasks: TaskPresentationModel[];
   waitingTasks: TaskPresentationModel[];
+  completedTasks: TaskPresentationModel[];
 }
