@@ -1,6 +1,6 @@
 import { useIsMutating, useMutation, useQueryClient } from "@tanstack/react-query";
 import { completeTask, undoCompleteTask } from "./api/task-api";
-import { incompleteTasksQueryOptions } from "./task-queries";
+import { incompleteTasksQueryOptions, projectTasksQueryOptions } from "./task-queries";
 import { notifications } from "@mantine/notifications";
 import { Check } from "lucide-react";
 import { useAside } from "../../shared/aside/aside-context";
@@ -26,9 +26,9 @@ export function useCompleteTask() {
     await undoCompleteTask(householdId, taskId, expectedVersion);
     notifications.hide(notificationId);
 
-    await queryClient.invalidateQueries({
-      queryKey: incompleteTasksQueryOptions(householdId).queryKey,
-    });
+    await queryClient.invalidateQueries(
+      { queryKey: incompleteTasksQueryOptions(householdId).queryKey },
+    );
   }
 
   return useMutation({
@@ -64,7 +64,7 @@ export function useCompleteTask() {
       });
 
       return queryClient.invalidateQueries({
-        queryKey: incompleteTasksQueryOptions(householdId).queryKey,
+        queryKey: incompleteTasksQueryOptions(householdId).queryKey
       });
     }
   });

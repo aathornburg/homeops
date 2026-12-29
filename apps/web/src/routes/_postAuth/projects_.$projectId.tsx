@@ -9,6 +9,7 @@ import type { CalendarDate } from '../../shared/types';
 import dayjs from 'dayjs';
 import { prepareProjectPresentation } from '../../features/projects/project-presenter';
 import { parseCalendarDate } from '../../shared/calendar-date';
+import { useAside } from '../../shared/aside/aside-context';
 
 export const Route = createFileRoute('/_postAuth/projects_/$projectId')({
   beforeLoad: () => ({
@@ -24,6 +25,7 @@ function ProjectDetailComponent() {
   const { referenceDate } = Route.useRouteContext();
   const { projectId } = Route.useParams();
   const { householdId } = useHousehold();
+  const { asideState, viewTask } = useAside();
   const projectDetailsQuery = useQuery(projectDetailsQueryOptions(householdId, projectId));
   const tasksQuery = useQuery(projectTasksQueryOptions(householdId, projectId));
   
@@ -44,7 +46,7 @@ function ProjectDetailComponent() {
       title={ projectDetails?.title ?? '' }
       readyTasks={ projectTaskModel.readyTasks }
       waitingTasks={ projectTaskModel.waitingTasks }
-      featuredTaskId="order-vanity"
+      onOpenTask={ viewTask }
     />
   );
 }
