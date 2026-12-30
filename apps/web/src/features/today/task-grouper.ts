@@ -1,7 +1,7 @@
 import type { CalendarDate } from "../../shared/types";
 import { type TodayTasksModel, type TodayCategory, TODAY_CATEGORY_ORDER } from "./types";
 import { add, compareCalendarDates, isAfter, isBefore, isEqual } from "../../shared/calendar-date";
-import { type TaskModel, type TaskPresentationModel } from '../tasks/types';
+import { type TaskPresentationModel } from '../tasks/types';
 
 export function groupTasks(tasks: TaskPresentationModel[], referenceDate: CalendarDate): TodayTasksModel {
   const upcomingHorizon = add(referenceDate, 30, 'day');

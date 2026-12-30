@@ -1,6 +1,19 @@
 import { ApiError } from "../../../shared/types";
 import type { CreateTaskInput, TaskApiDto, UpdateTaskInput } from "./types";
 
+export async function fetchTask(householdId: string, taskId: string): Promise<TaskApiDto> {
+  const response = await fetch(
+    `/api/households/${householdId}/tasks/${taskId}`,
+  );
+
+  if (!response.ok) {
+    throw new Error(`Could not retrieve task (${response.status})`);
+  }
+
+  const task: TaskApiDto = await response.json();
+  return task;
+}
+
 export async function fetchIncompleteTasks(householdId: string): Promise<TaskApiDto[]> {
   const response = await fetch(
     `/api/households/${householdId}/tasks?status=open`,

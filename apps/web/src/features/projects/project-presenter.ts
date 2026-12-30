@@ -1,6 +1,6 @@
 import type { CalendarDate } from "../../shared/types";
 import { prepareTasksPresentation } from "../tasks/task-presenter";
-import type { TaskModel, TaskPresentationModel, TaskCompletionState } from "../tasks/types";
+import type { TaskModel, TaskPresentationModel } from "../tasks/types";
 import type { ProjectPresentationModel } from "./types";
 
 export function prepareProjectPresentation(tasks: TaskModel[], referenceDate: CalendarDate): ProjectPresentationModel {

@@ -1,5 +1,5 @@
 import type { JSONContent } from "@tiptap/core"
-import type { CalendarDate, RouteDestination } from "../../shared/types"
+import type { CalendarDate } from "../../shared/types"
 
 export type TaskModel = {
   taskId: string
