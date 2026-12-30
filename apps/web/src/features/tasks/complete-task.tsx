@@ -17,18 +17,37 @@ export function useCompleteTask() {
   const { closeTask } = useAside();
   const queryClient = useQueryClient();
 
+  // Functions can go here (within our use<> function) if they need access to render-level hooks like useQueryClient
   async function handleUndo(
     householdId: string,
     taskId: string,
     expectedVersion: number,
     notificationId: string,
+    projectId?: string,
   ) {
     await undoCompleteTask(householdId, taskId, expectedVersion);
     notifications.hide(notificationId);
 
-    await queryClient.invalidateQueries(
-      { queryKey: incompleteTasksQueryOptions(householdId).queryKey },
-    );
+    await invalidateTaskQueries(householdId, projectId);
+  }
+
+  async function invalidateTaskQueries(householdId: string, projectId?: string) {
+
+    const invalidations = [
+      queryClient.invalidateQueries({
+        queryKey: incompleteTasksQueryOptions(householdId).queryKey,
+      })
+    ];
+
+    if (projectId) {
+      invalidations.push(
+        queryClient.invalidateQueries({
+          queryKey: projectTasksQueryOptions(householdId, projectId).queryKey,
+        })
+      );
+    }
+
+    await Promise.all(invalidations);
   }
 
   return useMutation({
@@ -45,7 +64,7 @@ export function useCompleteTask() {
           <UndoNoticeComponent
             taskTitle={ taskTitle }
             description="Task completed"
-            onUndo={ () => handleUndo(householdId, taskId, result.version, notificationId) }
+            onUndo={ () => handleUndo(householdId, taskId, result.version, notificationId,  result.project?.projectId) }
             errorMessages={new Map([
               [409, "This task has changed, so this action can no longer be undone"],
             ])}
@@ -63,9 +82,7 @@ export function useCompleteTask() {
         radius: 'md',
       });
 
-      return queryClient.invalidateQueries({
-        queryKey: incompleteTasksQueryOptions(householdId).queryKey
-      });
+      return invalidateTaskQueries(householdId, result.project?.projectId)
     }
   });
 }

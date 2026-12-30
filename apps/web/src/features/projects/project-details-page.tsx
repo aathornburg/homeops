@@ -1,32 +1,25 @@
 import { Link } from '@tanstack/react-router';
-import { ArrowLeft, ChevronRight, Circle, Folder, FolderCheck, Lock, Plus } from 'lucide-react';
+import { ArrowLeft, ChevronRight, Circle, CircleCheck, Folder, FolderCheck, Lock, Plus } from 'lucide-react';
 import { Button } from '../../shared/ui/button';
 import type { TaskPresentationModel } from '../tasks/types';
-
-type ProjectTaskRow = {
-  id: string;
-  title: string;
-  note?: string;
-  timing?: string;
-};
 
 type ProjectDetailsPageProps = {
   title: string;
   readyTasks: readonly TaskPresentationModel[];
   waitingTasks: readonly TaskPresentationModel[];
+  completedTasks: readonly TaskPresentationModel[];
   featuredTaskId?: string;
-  allTasksComplete?: boolean;
   onRename?: () => void;
   onAddTask?: () => void;
   onOpenTask?: (id: string) => void;
 };
 
 export function ProjectDetailsPage({
-  title, readyTasks, waitingTasks, featuredTaskId, allTasksComplete = false,
+  title, readyTasks, waitingTasks, completedTasks, featuredTaskId,
   onRename, onAddTask, onOpenTask,
 }: ProjectDetailsPageProps) {
   const hasOpenTasks = readyTasks.length + waitingTasks.length > 0;
-  const isComplete = allTasksComplete && !hasOpenTasks;
+  const isComplete = completedTasks.length && !hasOpenTasks;
   const ProjectIcon = isComplete ? FolderCheck : Folder;
   const summary = hasOpenTasks
     ? `${readyTasks.length} ready to start · ${waitingTasks.length} waiting`
@@ -62,9 +55,9 @@ export function ProjectDetailsPage({
             </Button>
           </div>
 
-          {!hasOpenTasks && (
+          {!hasOpenTasks && completedTasks.length === 0 && (
             <p className="rounded-xl border border-(--color-border-default) bg-(--color-background-panel) p-5 text-(--color-text-secondary)">
-              {isComplete ? 'There’s nothing left on the list.' : 'Add a task to give this project a starting point.'}
+              {isComplete ? 'There\'s nothing left on the list.' : 'Add a task to give this project a starting point.'}
             </p>
           )}
           {readyTasks.length > 0 && (
@@ -74,6 +67,38 @@ export function ProjectDetailsPage({
             <ProjectTaskGroup heading="Waiting on another task" tasks={waitingTasks} waiting onOpenTask={onOpenTask} />
           )}
         </section>
+
+        {completedTasks.length > 0 && (
+          <details className="group mt-8 border-t border-(--color-border-default)">
+            <summary className="cursor-pointer list-none rounded py-4 text-(--color-text-secondary) hover:text-(--color-text-primary) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-focus-ring) [&::-webkit-details-marker]:hidden">
+              <h2 className="m-0! flex items-center gap-2 font-(family-name:--sans)! text-base! font-bold! text-inherit!">
+                <ChevronRight
+                  size={18}
+                  aria-hidden="true"
+                  className="shrink-0 transition-transform group-open:rotate-90 motion-reduce:transition-none"
+                />
+                Completed
+                <span className="rounded-full bg-(--color-status-success-surface) px-2 py-0.5 text-sm font-semibold text-(--color-status-success) tabular-nums">
+                  {completedTasks.length}
+                </span>
+              </h2>
+            </summary>
+            <ul className="m-0 list-none divide-y divide-(--color-border-default) p-0">
+              {completedTasks.map(task => (
+                <li key={task.taskId} className="py-1">
+                  <button
+                    type="button"
+                    className="flex min-h-12 w-full cursor-pointer items-start gap-3 rounded-lg px-3 py-3 text-left text-(--color-text-secondary) hover:bg-(--color-surface-hover) hover:text-(--color-text-primary) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-focus-ring) sm:items-center sm:px-4"
+                  >
+                    <CircleCheck size={19} strokeWidth={1.7} aria-hidden="true" className="mt-0.5 shrink-0 text-(--color-status-success) sm:mt-0" />
+                    <span className="min-w-0 flex-1 font-semibold wrap-anywhere">{task.title}</span>
+                    <ChevronRight size={18} aria-hidden="true" className="mt-0.5 shrink-0 sm:mt-0" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
       </div>
     </div>
   );
@@ -119,7 +144,11 @@ function ProjectTaskGroup({ heading, tasks, waiting = false, featuredTaskId, onO
           return (
             <li key={task.taskId} className="py-1">
               {onOpenTask ? (
-                <button type="button" className={`${rowClass} hover:bg-(--color-surface-hover) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-focus-ring)`} onClick={() => onOpenTask(task.taskId)}>
+                <button
+                  type="button"
+                  onClick={() => onOpenTask(task.taskId)}
+                  className={`${rowClass} hover:bg-(--color-surface-hover) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-focus-ring)`}
+                >
                   {row}
                 </button>
               ) : <div className={rowClass}>{row}</div>}

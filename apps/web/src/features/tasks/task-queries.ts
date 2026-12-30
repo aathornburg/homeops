@@ -21,3 +21,7 @@ export function projectTasksQueryOptions(householdId: string, projectId: string)
     },
   });
 }
+
+export function taskQueryOptions(householdId: string, taskId: string) {
+  
+}

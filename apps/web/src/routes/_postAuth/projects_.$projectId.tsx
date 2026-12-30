@@ -46,6 +46,7 @@ function ProjectDetailComponent() {
       title={ projectDetails?.title ?? '' }
       readyTasks={ projectTaskModel.readyTasks }
       waitingTasks={ projectTaskModel.waitingTasks }
+      completedTasks={ projectTaskModel.completedTasks }
       onOpenTask={ viewTask }
     />
   );
