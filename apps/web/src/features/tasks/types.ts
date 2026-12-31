@@ -24,7 +24,8 @@ export type TaskModel = {
   blockedDescription: string | null
 
   capabilities: {
-    canComplete: boolean
+    canComplete: boolean,
+    canUndoComplete: boolean
   }
 
   project: {

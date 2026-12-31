@@ -272,7 +272,10 @@ public class TaskService {
                 task.getCompletedAt(),
                 task.getArchivedAt(),
                 task.getCancelledAt(),
-                new TaskCapabilitiesResponse(taskWithPrerequisites.canComplete()),
+                new TaskCapabilitiesResponse(
+                        taskWithPrerequisites.canComplete(),
+                        taskWithPrerequisites.canUndoComplete()
+                ),
                 instructions
         );
     }

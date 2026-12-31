@@ -24,6 +24,7 @@ export type TaskApiDto = {
 
   capabilities: {
     canComplete: boolean
+    canUndoComplete: boolean
   }
 
   project: {

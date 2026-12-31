@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { incompleteTasksQueryOptions } from "./task-queries";
+import { taskQueryOptions } from "./task-queries";
 import { ClipboardList, UserRound, X } from "lucide-react";
 import { formatFullReadableDate } from "../../shared/calendar-date";
 import { Button } from "../../shared/ui/button";
@@ -16,6 +16,7 @@ import { useUpdateTask } from "./update-task";
 import { ApiError } from "../../shared/types";
 import { useAside } from "../../shared/aside/aside-context";
 import { TaskEditor } from "./task-editor";
+import { TaskStatusRow } from "./task-status-row";
 
 export function TaskDetails() {
   const { asideState } = useAside();
@@ -35,20 +36,25 @@ type TaskEditSession = {
   originalTask: TaskModel;
 };
 
+type TaskPrimaryAction = {
+  
+}
+
 function SelectedTaskDetails({
   selectedTaskId
   }: { selectedTaskId: string }) {
   
   // Hooks
   const { householdId } = useHousehold();
-  const tasksQuery = useQuery(incompleteTasksQueryOptions(householdId));
+  const taskQuery = useQuery(taskQueryOptions(householdId, selectedTaskId));
   const completion = useCompleteTask();
   const { closeTask } = useAside();
-  const selectedTask = tasksQuery.data?.find((task) => task.taskId === selectedTaskId) ?? null;
+  const selectedTask = taskQuery.data;
   const isCompleting = useIsCompletingTask(selectedTask?.taskId || null);
-  const isBlocked = selectedTask?.isBlocked;
-  const canComplete = !!selectedTask?.capabilities.canComplete;
-  const completable = !isCompleting && canComplete && !isBlocked;
+  const showComplete = ['open', 'completed'].includes(selectedTask?.status || '');
+  const disableComplete =
+    (selectedTask?.status === 'open' && !selectedTask?.capabilities.canComplete)
+    || (selectedTask?.status === 'completed' && !selectedTask?.capabilities.canUndoComplete)
   const [editSession, setEditSession] = useState<TaskEditSession | null>(null);
 
   const { asideState, editTask } = useAside();
@@ -56,7 +62,7 @@ function SelectedTaskDetails({
   if (selectedTaskId === null) return null;
 
   function handleCompleteTask() {
-    if (!completable) {
+    if (!selectedTask) {
       return;
     }
 
@@ -86,7 +92,8 @@ function SelectedTaskDetails({
       />
     : <ViewTaskDetailsComponent
         selectedTask={ selectedTask }
-        completable={ completable }
+        showComplete={ showComplete }
+        disableComplete = { disableComplete }
         isCompleting={ isCompleting }
         completionFailure={ completion.isError && completion.variables?.taskId === selectedTaskId }
         onClose={ () => { closeTask(); } }
@@ -97,8 +104,9 @@ function SelectedTaskDetails({
 }
 
 type ViewTaskDetailsComponentProps = {
-  selectedTask: TaskModel | null,
-  completable: boolean,
+  selectedTask: TaskModel | undefined,
+  showComplete: boolean,
+  disableComplete: boolean,
   isCompleting: boolean,
   completionFailure: boolean,
   onClose: () => void,
@@ -108,7 +116,8 @@ type ViewTaskDetailsComponentProps = {
 
 function ViewTaskDetailsComponent({
   selectedTask,
-  completable,
+  showComplete,
+  disableComplete,
   isCompleting,
   completionFailure,
   onClose,
@@ -140,32 +149,33 @@ function ViewTaskDetailsComponent({
       </header>
 
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 py-6">
-        {/* Next step: replace these placeholders with the selected task's values. */}
         <div className="pb-4 border-b border-(color:--color-border-default)">
-          <Button
-            className="text-sm!"
-            disabled={ !completable }
-            onClick={ onComplete }
-            aria-busy={ isCompleting }
-          >
-            <span className="relative inline-flex items-center justify-center">
-              <span className={isCompleting ? "opacity-0" : ""}>
-                Mark complete
-              </span>
-
-              {isCompleting && (
-                <span className="absolute inset-0 flex items-center justify-center">
-                  <Loader
-                    aria-hidden="true"
-                    color="currentColor"
-                    type="dots"
-                    size={24}
-                    h={12}
-                  />
+          { showComplete && (
+            <Button
+              className="text-sm!"
+              disabled={ disableComplete }
+              onClick={ onComplete }
+              aria-busy={ isCompleting }
+            >
+              <span className="relative inline-flex items-center justify-center">
+                <span className={isCompleting ? "opacity-0" : ""}>
+                  Mark complete
                 </span>
-              )}
-            </span>
-          </Button>
+
+                {isCompleting && (
+                  <span className="absolute inset-0 flex items-center justify-center">
+                    <Loader
+                      aria-hidden="true"
+                      color="currentColor"
+                      type="dots"
+                      size={24}
+                      h={12}
+                    />
+                  </span>
+                )}
+              </span>
+            </Button>
+          )}
           <Button className="text-sm! ml-3" variant="secondary" onClick={ onEdit }>Edit task</Button>
           {
             completionFailure && (
@@ -178,6 +188,7 @@ function ViewTaskDetailsComponent({
             )
           }
         </div>
+        {selectedTask && <TaskStatusRow task={selectedTask} />}
         <dl className="mt-4 m-0 pb-4 grid grid-cols-2 gap-x-5 gap-y-5 text-sm">
           <div className="min-w-0">
             <dt className="mb-1.5 text-xs text-(--color-text-muted)">Assigned to</dt>

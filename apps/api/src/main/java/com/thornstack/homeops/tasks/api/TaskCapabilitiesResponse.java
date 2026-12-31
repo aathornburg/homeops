@@ -1,5 +1,6 @@
 package com.thornstack.homeops.tasks.api;
 
 public record TaskCapabilitiesResponse(
-    boolean canComplete
+    boolean canComplete,
+    boolean canUndoComplete
 ) {}

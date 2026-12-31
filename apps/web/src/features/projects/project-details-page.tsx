@@ -88,6 +88,7 @@ export function ProjectDetailsPage({
                 <li key={task.taskId} className="py-1">
                   <button
                     type="button"
+                    onClick={() => onOpenTask?.(task.taskId)}
                     className="flex min-h-12 w-full cursor-pointer items-start gap-3 rounded-lg px-3 py-3 text-left text-(--color-text-secondary) hover:bg-(--color-surface-hover) hover:text-(--color-text-primary) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-focus-ring) sm:items-center sm:px-4"
                   >
                     <CircleCheck size={19} strokeWidth={1.7} aria-hidden="true" className="mt-0.5 shrink-0 text-(--color-status-success) sm:mt-0" />
