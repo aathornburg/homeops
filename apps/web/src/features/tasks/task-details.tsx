@@ -37,7 +37,12 @@ type TaskEditSession = {
 };
 
 type TaskPrimaryAction = {
-  
+  action: 'complete' | 'reopen',
+  label: string,
+  disabled: boolean,
+  isPending: boolean,
+  onClick: () => void,
+  errorMessage: string | null
 }
 
 function SelectedTaskDetails({
