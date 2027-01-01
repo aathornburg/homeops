@@ -17,6 +17,7 @@ import { ApiError } from "../../shared/types";
 import { useAside } from "../../shared/aside/aside-context";
 import { TaskEditor } from "./task-editor";
 import { TaskStatusRow } from "./task-status-row";
+import { useIsReopening } from "./reopen-task";
 
 export function TaskDetails() {
   const { asideState } = useAside();
@@ -55,19 +56,18 @@ function SelectedTaskDetails({
   const completion = useCompleteTask(householdId, selectedTaskId);
   const reopen = useCompleteTask(householdId, selectedTaskId);
   const { closeTask } = useAside();
+  const isCompleting = useIsCompletingTask(householdId, selectedTaskId);
+  const isReopening = useIsReopening(householdId, selectedTaskId);
   const selectedTask = taskQuery.data;
-  const taskPrimaryAction = determineTaskPrimaryAction();
+  const taskPrimaryAction = determineTaskPrimaryAction(isCompleting, isReopening);
   const [editSession, setEditSession] = useState<TaskEditSession | null>(null);
 
   const { asideState, editTask } = useAside();
   
   if (selectedTaskId === null) return null;
 
-  function determineTaskPrimaryAction(): TaskPrimaryAction | null {
+  function determineTaskPrimaryAction(isCompleting: boolean, isReopening: boolean): TaskPrimaryAction | null {
     if (!['open', 'completed'].includes(selectedTask?.status || '')) return null;
-
-    const isCompleting = useIsCompletingTask(householdId, selectedTaskId);
-    const isReopening = useIsReopening(householdId, selectedTaskId);
 
     return {
       action: selectedTask?.status === 'open' ? 'complete' : 'reopen',
@@ -75,31 +75,32 @@ function SelectedTaskDetails({
       disabled: selectedTask?.status === 'open'
         ? !selectedTask?.capabilities.canComplete
         : !selectedTask?.capabilities.canUndoComplete,
-      isPending: completion.isPending,
+      isPending: selectedTask?.status === 'open' ? isCompleting : isReopening,
       onClick: selectedTask?.status === 'open' ? handleCompleteTask : handleReopenTask,
-      errorMessage: completion.isError && completion.variables?.taskId === selectedTaskId
+      errorMessage: completion.isError
         ? 'Error completing the task. Please try again.'
-        : reopen.isError && reopen.variables?.taskId === selectedTaskId
+        : reopen.isError
           ? 'Error reopening the task. Please try again.'
           : null
     }
   }
 
   function handleCompleteTask() {
-    if (!selectedTask) {
-      return;
-    }
+    if (!selectedTask) return;
 
     completion.mutate({
-      householdId: householdId,
-      taskId: selectedTask.taskId,
       taskTitle: selectedTask.title,
       expectedVersion: selectedTask.version
     });
   }
 
   function handleReopenTask() {
+    if (!selectedTask) return;
 
+    reopen.mutate({
+      taskTitle: selectedTask.title,
+      expectedVersion: selectedTask.version
+    })
   }
 
   function handleBeginEdit() {
@@ -140,7 +141,6 @@ function ViewTaskDetailsComponent({
   selectedTask,
   taskPrimaryAction,
   onClose,
-  onComplete,
   onEdit
 }: ViewTaskDetailsComponentProps) {
   return (

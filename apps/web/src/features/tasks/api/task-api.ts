@@ -129,6 +129,48 @@ export async function undoCompleteTask(
   return response.json();
 }
 
+export async function reopenTask(
+  householdId: string,
+  taskId: string,
+  expectedVersion: number
+): Promise<TaskApiDto> {
+    const response = await fetch(
+    `/api/households/${householdId}/tasks/${taskId}/reopen`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ expectedVersion }),
+    },
+  );
+
+  if (!response.ok) {
+    throw new Error(`Could not reopen task (${response.status}).`);
+  }
+
+  return response.json();
+}
+
+export async function undoReopenTask(
+  householdId: string,
+  taskId: string,
+  expectedVersion: number
+): Promise<TaskApiDto> {
+    const response = await fetch(
+    `/api/households/${householdId}/tasks/${taskId}/undo-reopen`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ expectedVersion }),
+    },
+  );
+
+  if (!response.ok) {
+    throw new Error(`Could not undo re-opening task (${response.status}).`);
+  }
+
+  return response.json();
+}
+
 export async function deleteTask(householdId: string, taskId: string) {
   const response = await fetch(
     `/api/households/${householdId}/tasks/${taskId}`,
