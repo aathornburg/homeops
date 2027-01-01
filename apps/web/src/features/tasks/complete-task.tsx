@@ -5,13 +5,7 @@ import { notifications } from "@mantine/notifications";
 import { Check } from "lucide-react";
 import { useAside } from "../../shared/aside/aside-context";
 import { UndoNoticeComponent } from "../../shared/ui/undo-notice";
-
-type CompleteTaskInput = {
-  householdId: string;
-  taskId: string;
-  taskTitle: string;
-  expectedVersion: number;
-};
+import type { ChangeTaskStatusVariables } from "./api/types";
 
 export function useCompleteTask(householdId: string, taskId: string) {
   const { closeTask } = useAside();
@@ -52,9 +46,9 @@ export function useCompleteTask(householdId: string, taskId: string) {
 
   return useMutation({
     mutationKey: ['tasks', 'complete', householdId, taskId],
-    mutationFn: ({ householdId, taskId, expectedVersion }: CompleteTaskInput) =>
+    mutationFn: ({ expectedVersion }: ChangeTaskStatusVariables) =>
       completeTask(householdId, taskId, expectedVersion),
-    onSuccess: (result, { householdId, taskId, taskTitle }) => {
+    onSuccess: (result, { taskTitle }) => {
       closeTask(taskId);
 
       const notificationId = crypto.randomUUID();
