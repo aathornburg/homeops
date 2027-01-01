@@ -60,3 +60,8 @@ export type CreateTaskInput = {
   dueDate: string | null;
   instructions: JSONContent | null;
 };
+
+export type ChangeTaskStatusVariables = {
+  taskTitle: string;
+  expectedVersion: number;
+};

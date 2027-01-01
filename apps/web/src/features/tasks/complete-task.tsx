@@ -13,7 +13,7 @@ type CompleteTaskInput = {
   expectedVersion: number;
 };
 
-export function useCompleteTask() {
+export function useCompleteTask(householdId: string, taskId: string) {
   const { closeTask } = useAside();
   const queryClient = useQueryClient();
 
@@ -51,7 +51,7 @@ export function useCompleteTask() {
   }
 
   return useMutation({
-    mutationKey: ['tasks', 'complete'],
+    mutationKey: ['tasks', 'complete', householdId, taskId],
     mutationFn: ({ householdId, taskId, expectedVersion }: CompleteTaskInput) =>
       completeTask(householdId, taskId, expectedVersion),
     onSuccess: (result, { householdId, taskId, taskTitle }) => {
@@ -87,17 +87,9 @@ export function useCompleteTask() {
   });
 }
 
-export function useIsCompletingTask(taskId: string | null) {
+export function useIsCompletingTask(householdId: string | null, taskId: string | null) {
   // Mutation Key aligns our is mutating check to just 'tasks', 'complete' mutations
-  const pendingCount = useIsMutating({
-    mutationKey: ['tasks', 'complete'],
-    predicate: (mutation) => {
-      // Confirms that the taskId for the given mutation matches with what's passed in
-      const completeTaskInput = mutation.state.variables as CompleteTaskInput
-
-      return completeTaskInput?.taskId === taskId;
-    }
-  });
-
-  return pendingCount > 0;
+  return useIsMutating({
+    mutationKey: ['tasks', 'complete', householdId, taskId]
+  }) > 0;
 }

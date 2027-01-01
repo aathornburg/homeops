@@ -52,19 +52,38 @@ function SelectedTaskDetails({
   // Hooks
   const { householdId } = useHousehold();
   const taskQuery = useQuery(taskQueryOptions(householdId, selectedTaskId));
-  const completion = useCompleteTask();
+  const completion = useCompleteTask(householdId, selectedTaskId);
+  const reopen = useCompleteTask(householdId, selectedTaskId);
   const { closeTask } = useAside();
   const selectedTask = taskQuery.data;
-  const isCompleting = useIsCompletingTask(selectedTask?.taskId || null);
-  const showComplete = ['open', 'completed'].includes(selectedTask?.status || '');
-  const disableComplete =
-    (selectedTask?.status === 'open' && !selectedTask?.capabilities.canComplete)
-    || (selectedTask?.status === 'completed' && !selectedTask?.capabilities.canUndoComplete)
+  const taskPrimaryAction = determineTaskPrimaryAction();
   const [editSession, setEditSession] = useState<TaskEditSession | null>(null);
 
   const { asideState, editTask } = useAside();
   
   if (selectedTaskId === null) return null;
+
+  function determineTaskPrimaryAction(): TaskPrimaryAction | null {
+    if (!['open', 'completed'].includes(selectedTask?.status || '')) return null;
+
+    const isCompleting = useIsCompletingTask(householdId, selectedTaskId);
+    const isReopening = useIsReopening(householdId, selectedTaskId);
+
+    return {
+      action: selectedTask?.status === 'open' ? 'complete' : 'reopen',
+      label: selectedTask?.status === 'open' ? 'Mark complete' : 'Reopen',
+      disabled: selectedTask?.status === 'open'
+        ? !selectedTask?.capabilities.canComplete
+        : !selectedTask?.capabilities.canUndoComplete,
+      isPending: completion.isPending,
+      onClick: selectedTask?.status === 'open' ? handleCompleteTask : handleReopenTask,
+      errorMessage: completion.isError && completion.variables?.taskId === selectedTaskId
+        ? 'Error completing the task. Please try again.'
+        : reopen.isError && reopen.variables?.taskId === selectedTaskId
+          ? 'Error reopening the task. Please try again.'
+          : null
+    }
+  }
 
   function handleCompleteTask() {
     if (!selectedTask) {
@@ -77,6 +96,10 @@ function SelectedTaskDetails({
       taskTitle: selectedTask.title,
       expectedVersion: selectedTask.version
     });
+  }
+
+  function handleReopenTask() {
+
   }
 
   function handleBeginEdit() {
@@ -97,10 +120,7 @@ function SelectedTaskDetails({
       />
     : <ViewTaskDetailsComponent
         selectedTask={ selectedTask }
-        showComplete={ showComplete }
-        disableComplete = { disableComplete }
-        isCompleting={ isCompleting }
-        completionFailure={ completion.isError && completion.variables?.taskId === selectedTaskId }
+        taskPrimaryAction={ taskPrimaryAction }
         onClose={ () => { closeTask(); } }
         onComplete={ handleCompleteTask }
         onEdit={ handleBeginEdit }
@@ -110,10 +130,7 @@ function SelectedTaskDetails({
 
 type ViewTaskDetailsComponentProps = {
   selectedTask: TaskModel | undefined,
-  showComplete: boolean,
-  disableComplete: boolean,
-  isCompleting: boolean,
-  completionFailure: boolean,
+  taskPrimaryAction: TaskPrimaryAction | null,
   onClose: () => void,
   onComplete: () => void,
   onEdit: () => void
@@ -121,10 +138,7 @@ type ViewTaskDetailsComponentProps = {
 
 function ViewTaskDetailsComponent({
   selectedTask,
-  showComplete,
-  disableComplete,
-  isCompleting,
-  completionFailure,
+  taskPrimaryAction,
   onClose,
   onComplete,
   onEdit
@@ -155,43 +169,45 @@ function ViewTaskDetailsComponent({
 
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 py-6">
         <div className="pb-4 border-b border-(color:--color-border-default)">
-          { showComplete && (
-            <Button
-              className="text-sm!"
-              disabled={ disableComplete }
-              onClick={ onComplete }
-              aria-busy={ isCompleting }
-            >
-              <span className="relative inline-flex items-center justify-center">
-                <span className={isCompleting ? "opacity-0" : ""}>
-                  Mark complete
-                </span>
-
-                {isCompleting && (
-                  <span className="absolute inset-0 flex items-center justify-center">
-                    <Loader
-                      aria-hidden="true"
-                      color="currentColor"
-                      type="dots"
-                      size={24}
-                      h={12}
-                    />
-                  </span>
-                )}
-              </span>
-            </Button>
-          )}
-          <Button className="text-sm! ml-3" variant="secondary" onClick={ onEdit }>Edit task</Button>
-          {
-            completionFailure && (
-              <p
-                role="alert"
-                className="mt-3 mb-0 text-sm text-(--color-status-danger)"
+          { taskPrimaryAction && (
+            <>
+              <Button
+                className="text-sm!"
+                disabled={ taskPrimaryAction.disabled }
+                onClick={ taskPrimaryAction.onClick }
+                aria-busy={ taskPrimaryAction.isPending }
               >
-                Couldn't complete this task. Try again.
-              </p>
-            )
-          }
+                <span className="relative inline-flex items-center justify-center">
+                  <span className={taskPrimaryAction.isPending ? "opacity-0" : ""}>
+                    Mark complete
+                  </span>
+
+                  {taskPrimaryAction.isPending && (
+                    <span className="absolute inset-0 flex items-center justify-center">
+                      <Loader
+                        aria-hidden="true"
+                        color="currentColor"
+                        type="dots"
+                        size={24}
+                        h={12}
+                      />
+                    </span>
+                  )}
+                </span>
+              </Button>
+              <Button className="text-sm! ml-3" variant="secondary" onClick={ onEdit }>Edit task</Button>
+              {
+                taskPrimaryAction.errorMessage && (
+                  <p
+                    role="alert"
+                    className="mt-3 mb-0 text-sm text-(--color-status-danger)"
+                  >
+                    { taskPrimaryAction.errorMessage }
+                  </p>
+                )
+              }
+            </>
+          )}
         </div>
         {selectedTask && <TaskStatusRow task={selectedTask} />}
         <dl className="mt-4 m-0 pb-4 grid grid-cols-2 gap-x-5 gap-y-5 text-sm">
