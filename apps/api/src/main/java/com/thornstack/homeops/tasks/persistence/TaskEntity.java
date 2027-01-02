@@ -155,6 +155,15 @@ public class TaskEntity {
         this.completedAt = completedAt;
     }
 
+    public void undoComplete() {
+        this.status = TaskStatus.OPEN;
+        this.completedAt = null;
+    }
+
+    public void reopen() {
+        this.status = TaskStatus.OPEN;
+    }
+
     public void updateDetails(
             String title,
             UUID assigneeId,
@@ -169,11 +178,6 @@ public class TaskEntity {
         this.scheduledDate = scheduledDate;
         this.dueDate = dueDate;
         this.instructions = instructions;
-    }
-
-    public void undoComplete() {
-        this.status = TaskStatus.OPEN;
-        this.completedAt = null;
     }
 
     public void assignToProject(UUID projectId) {

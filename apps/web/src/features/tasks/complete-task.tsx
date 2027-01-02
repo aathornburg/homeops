@@ -1,4 +1,4 @@
-import { useIsMutating, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useIsMutating, useMutation } from "@tanstack/react-query";
 import { completeTask, undoCompleteTask } from "./api/task-api";
 import type { ChangeTaskStatusVariables } from "./api/types";
 import { useTaskPrimaryActionSuccess } from "./task-primary-action";

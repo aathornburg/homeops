@@ -136,6 +136,31 @@ public class TaskService {
     }
 
     @Transactional
+    public TaskResponse undoCompleteTask(UUID householdId, UUID taskId, UndoCompleteTaskRequest undoCompleteTaskRequest) {
+        TaskWithPrerequisites task = retrieveTask(householdId, taskId);
+
+        taskValidator.validateVersion(task.task().getVersion(), undoCompleteTaskRequest.expectedVersion());
+        taskValidator.validateNotCompletable(task);
+
+        task.task().undoComplete();
+        taskRepository.flush();
+        return toResponse(task, householdId);
+    }
+
+    @Transactional
+    public TaskResponse reopenTask(UUID householdId, UUID taskId, UpdateTaskRequest request) {
+        TaskWithPrerequisites task = retrieveTask(householdId, taskId);
+
+        taskValidator.validateVersion(task.task().getVersion(), request.expectedVersion());
+        taskValidator.validateCompletable(task);
+
+        task.task().complete(Instant.now());
+
+        taskRepository.flush();
+        return toResponse(task, householdId);
+    }
+
+    @Transactional
     public TaskResponse updateTask(
             UUID householdId,
             UUID taskId,
@@ -157,18 +182,6 @@ public class TaskService {
                 objectMapper.writeValueAsString(request.instructions())
         );
 
-        taskRepository.flush();
-        return toResponse(task, householdId);
-    }
-
-    @Transactional
-    public TaskResponse undoCompleteTask(UUID householdId, UUID taskId, UndoCompleteTaskRequest undoCompleteTaskRequest) {
-        TaskWithPrerequisites task = retrieveTask(householdId, taskId);
-
-        taskValidator.validateVersion(task.task().getVersion(), undoCompleteTaskRequest.expectedVersion());
-        taskValidator.validateNotCompletable(task);
-
-        task.task().undoComplete();
         taskRepository.flush();
         return toResponse(task, householdId);
     }

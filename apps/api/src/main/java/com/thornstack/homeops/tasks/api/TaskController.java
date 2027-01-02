@@ -70,6 +70,24 @@ public class TaskController {
         return taskService.undoCompleteTask(householdId, taskId, request);
     }
 
+    @PostMapping("/{taskId}/reopen")
+    public TaskResponse reopenTask(
+            @PathVariable UUID householdId,
+            @PathVariable UUID taskId,
+            @Valid @RequestBody CompleteTaskRequest request
+    ) {
+        return taskService.reopenTask(householdId, taskId, request);
+    }
+
+    @PostMapping("/{taskId}/undo-reopen")
+    public TaskResponse undoReopenTask(
+            @PathVariable UUID householdId,
+            @PathVariable UUID taskId,
+            @Valid @RequestBody UndoCompleteTaskRequest request
+    ) {
+        return taskService.undoReopenTask(householdId, taskId, request);
+    }
+
     @DeleteMapping("/{taskId}")
     public void deleteTask(
             @PathVariable UUID householdId,

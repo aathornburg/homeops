@@ -4,7 +4,6 @@ import { taskQueryOptions } from "./task-queries";
 import { ClipboardList, UserRound, X } from "lucide-react";
 import { formatFullReadableDate } from "../../shared/calendar-date";
 import { Button } from "../../shared/ui/button";
-import { useCompleteTask, useIsCompletingTask } from "./complete-task";
 import { Loader } from "@mantine/core";
 import { renderToReactElement } from '@tiptap/static-renderer/pm/react';
 import StarterKit from '@tiptap/starter-kit';
@@ -17,7 +16,6 @@ import { ApiError } from "../../shared/types";
 import { useAside } from "../../shared/aside/aside-context";
 import { TaskEditor } from "./task-editor";
 import { TaskStatusRow } from "./task-status-row";
-import { useIsReopening, useReopenTask } from "./reopen-task";
 import { useTaskPrimaryAction } from "./task-primary-action";
 
 export function TaskDetails() {
@@ -128,7 +126,7 @@ function ViewTaskDetailsComponent({
               >
                 <span className="relative inline-flex items-center justify-center">
                   <span className={taskPrimaryAction.isPending ? "opacity-0" : ""}>
-                    Mark complete
+                    { taskPrimaryAction.label }
                   </span>
 
                   {taskPrimaryAction.isPending && (
