@@ -263,8 +263,8 @@ function TodayTaskRow({
   const isBlocked = blocking.kind === 'blocked';
   const blockedDescription = isBlocked ? blocking.description?.trim() : null;
   const canComplete = task.taskCompletionState.canComplete;
-  const completion = useCompleteTask();
-  const isCompleting = useIsCompletingTask(task.taskId);
+  const completion = useCompleteTask(householdId, task.taskId);
+  const isCompleting = useIsCompletingTask(householdId, task.taskId);
 
   async function handleCompleteTask(task: TaskPresentationModel) {
     if (isCompleting || !canComplete || isBlocked) {
@@ -272,8 +272,6 @@ function TodayTaskRow({
     }
 
     completion.mutate({
-      householdId: householdId,
-      taskId: task.taskId,
       taskTitle: task.title,
       expectedVersion: task.version
     });

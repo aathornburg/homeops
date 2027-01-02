@@ -8,7 +8,7 @@ import { useCompleteTask, useIsCompletingTask } from "./complete-task";
 import { Loader } from "@mantine/core";
 import { renderToReactElement } from '@tiptap/static-renderer/pm/react';
 import StarterKit from '@tiptap/starter-kit';
-import type { TaskModel } from "./types";
+import type { TaskModel, TaskPrimaryAction } from "./types";
 import { type TaskEditorValues } from "./task-form-schema";
 import type { UpdateTaskInput } from "./api/types";
 import { useHousehold } from "../household/household-context";
@@ -17,7 +17,8 @@ import { ApiError } from "../../shared/types";
 import { useAside } from "../../shared/aside/aside-context";
 import { TaskEditor } from "./task-editor";
 import { TaskStatusRow } from "./task-status-row";
-import { useIsReopening } from "./reopen-task";
+import { useIsReopening, useReopenTask } from "./reopen-task";
+import { useTaskPrimaryAction } from "./task-primary-action";
 
 export function TaskDetails() {
   const { asideState } = useAside();
@@ -37,15 +38,6 @@ type TaskEditSession = {
   originalTask: TaskModel;
 };
 
-type TaskPrimaryAction = {
-  action: 'complete' | 'reopen',
-  label: string,
-  disabled: boolean,
-  isPending: boolean,
-  onClick: () => void,
-  errorMessage: string | null
-}
-
 function SelectedTaskDetails({
   selectedTaskId
   }: { selectedTaskId: string }) {
@@ -53,55 +45,14 @@ function SelectedTaskDetails({
   // Hooks
   const { householdId } = useHousehold();
   const taskQuery = useQuery(taskQueryOptions(householdId, selectedTaskId));
-  const completion = useCompleteTask(householdId, selectedTaskId);
-  const reopen = useCompleteTask(householdId, selectedTaskId);
   const { closeTask } = useAside();
-  const isCompleting = useIsCompletingTask(householdId, selectedTaskId);
-  const isReopening = useIsReopening(householdId, selectedTaskId);
   const selectedTask = taskQuery.data;
-  const taskPrimaryAction = determineTaskPrimaryAction(isCompleting, isReopening);
+  const taskPrimaryAction = useTaskPrimaryAction(householdId, selectedTask);
   const [editSession, setEditSession] = useState<TaskEditSession | null>(null);
 
   const { asideState, editTask } = useAside();
   
   if (selectedTaskId === null) return null;
-
-  function determineTaskPrimaryAction(isCompleting: boolean, isReopening: boolean): TaskPrimaryAction | null {
-    if (!['open', 'completed'].includes(selectedTask?.status || '')) return null;
-
-    return {
-      action: selectedTask?.status === 'open' ? 'complete' : 'reopen',
-      label: selectedTask?.status === 'open' ? 'Mark complete' : 'Reopen',
-      disabled: selectedTask?.status === 'open'
-        ? !selectedTask?.capabilities.canComplete
-        : !selectedTask?.capabilities.canUndoComplete,
-      isPending: selectedTask?.status === 'open' ? isCompleting : isReopening,
-      onClick: selectedTask?.status === 'open' ? handleCompleteTask : handleReopenTask,
-      errorMessage: completion.isError
-        ? 'Error completing the task. Please try again.'
-        : reopen.isError
-          ? 'Error reopening the task. Please try again.'
-          : null
-    }
-  }
-
-  function handleCompleteTask() {
-    if (!selectedTask) return;
-
-    completion.mutate({
-      taskTitle: selectedTask.title,
-      expectedVersion: selectedTask.version
-    });
-  }
-
-  function handleReopenTask() {
-    if (!selectedTask) return;
-
-    reopen.mutate({
-      taskTitle: selectedTask.title,
-      expectedVersion: selectedTask.version
-    })
-  }
 
   function handleBeginEdit() {
     if (!selectedTask) return;
@@ -123,7 +74,6 @@ function SelectedTaskDetails({
         selectedTask={ selectedTask }
         taskPrimaryAction={ taskPrimaryAction }
         onClose={ () => { closeTask(); } }
-        onComplete={ handleCompleteTask }
         onEdit={ handleBeginEdit }
      />
   );
@@ -133,7 +83,6 @@ type ViewTaskDetailsComponentProps = {
   selectedTask: TaskModel | undefined,
   taskPrimaryAction: TaskPrimaryAction | null,
   onClose: () => void,
-  onComplete: () => void,
   onEdit: () => void
 }
 

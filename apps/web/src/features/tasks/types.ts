@@ -89,3 +89,12 @@ export type PrerequisiteProjection = {
   title: string,
   isCompleted: boolean
 }
+
+export type TaskPrimaryAction = {
+  action: 'complete' | 'reopen',
+  label: string,
+  disabled: boolean,
+  isPending: boolean,
+  onClick: () => void,
+  errorMessage: string | null
+}
